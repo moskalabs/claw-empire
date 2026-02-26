@@ -1,0 +1,108 @@
+{
+  "$schema": "./schemas/platform-config.schema.json",
+  "version": "1.0.0",
+  "updatedAt": "2026-02-26",
+  "platforms": {
+    "wishket": {
+      "name": "위시켓 (Wishket)",
+      "baseUrl": "https://www.wishket.com",
+      "projectListUrl": "https://www.wishket.com/project/",
+      "searchParams": {
+        "search_text": "",
+        "order_by": "submit",
+        "hide_close_project": "true",
+        "page": 1
+      },
+      "accessMethod": "selenium",
+      "robotsTxtAllowed": true,
+      "loginRequired": true,
+      "rateLimit": {
+        "requestsPerMinute": 10,
+        "delayBetweenPagesSec": 3
+      },
+      "fields": {
+        "title": true,
+        "budget": true,
+        "duration": true,
+        "techStack": true,
+        "category": true,
+        "registeredDate": true,
+        "deadline": true,
+        "clientLocation": true,
+        "description": true,
+        "applicationUrl": true
+      },
+      "applicationForm": {
+        "method": "web_form",
+        "requiredFields": ["introduction", "portfolio", "estimatedBudget", "estimatedDuration", "techApproach"],
+        "supportsFileUpload": true
+      }
+    },
+    "freemoa": {
+      "name": "프리모아 (Freemoa)",
+      "baseUrl": "https://www.freemoa.net",
+      "projectListUrl": "https://www.freemoa.net/m4/s41",
+      "searchParams": {
+        "keyword": "",
+        "category": "all",
+        "sort": "latest"
+      },
+      "accessMethod": "selenium",
+      "robotsTxtAllowed": null,
+      "loginRequired": true,
+      "rateLimit": {
+        "requestsPerMinute": 8,
+        "delayBetweenPagesSec": 4
+      },
+      "fields": {
+        "title": true,
+        "budget": true,
+        "duration": true,
+        "techStack": true,
+        "category": true,
+        "registeredDate": true,
+        "deadline": true,
+        "description": true,
+        "applicationUrl": true
+      },
+      "applicationForm": {
+        "method": "web_form",
+        "requiredFields": ["selfIntroduction", "relatedExperience", "proposedApproach"],
+        "supportsFileUpload": true
+      }
+    },
+    "kmong": {
+      "name": "크몽 (Kmong)",
+      "baseUrl": "https://kmong.com",
+      "projectListUrl": "https://kmong.com/enterprise/requests",
+      "categoryUrl": "https://kmong.com/category/6",
+      "searchParams": {
+        "keyword": "",
+        "category": "it-programming",
+        "sort": "latest"
+      },
+      "accessMethod": "selenium",
+      "robotsTxtAllowed": null,
+      "loginRequired": true,
+      "rateLimit": {
+        "requestsPerMinute": 8,
+        "delayBetweenPagesSec": 4
+      },
+      "fields": {
+        "title": true,
+        "budget": true,
+        "duration": true,
+        "techStack": false,
+        "category": true,
+        "registeredDate": true,
+        "description": true,
+        "applicationUrl": true
+      },
+      "applicationForm": {
+        "method": "web_form",
+        "requiredFields": ["serviceDescription", "portfolio", "pricing"],
+        "supportsFileUpload": true
+      }
+    }
+  }
+}
