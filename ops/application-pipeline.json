@@ -1,0 +1,122 @@
+{
+  "$schema": "./schemas/application-pipeline.schema.json",
+  "version": "1.0.0",
+  "updatedAt": "2026-02-26",
+  "description": "외주 프로젝트 지원 후 상태 추적 파이프라인. 자동 모니터링 및 알림 포함.",
+  "stages": [
+    {
+      "id": "discovered",
+      "name": "발견",
+      "description": "크롤링으로 프로젝트 발견됨",
+      "autoTransition": true,
+      "nextStage": "scored",
+      "timeout": null
+    },
+    {
+      "id": "scored",
+      "name": "점수평가",
+      "description": "필터링 기준에 따라 점수 산출 완료",
+      "autoTransition": true,
+      "nextStage": "auto_apply_or_review",
+      "timeout": null
+    },
+    {
+      "id": "pending_review",
+      "name": "검토대기",
+      "description": "자동지원 임계값 미달, 수동 검토 필요 (score >= 0.55 && < 0.75)",
+      "autoTransition": false,
+      "nextStage": "applied",
+      "timeout": { "hours": 24, "action": "notify_escalate" }
+    },
+    {
+      "id": "rejected",
+      "name": "제외",
+      "description": "기준 미달로 지원 제외 (score < 0.55)",
+      "autoTransition": false,
+      "nextStage": null,
+      "timeout": null
+    },
+    {
+      "id": "applied",
+      "name": "지원완료",
+      "description": "플랫폼에 지원서 제출 완료",
+      "autoTransition": false,
+      "nextStage": "response_waiting",
+      "timeout": { "hours": 1, "action": "verify_submission" },
+      "notifications": ["slack", "log"]
+    },
+    {
+      "id": "response_waiting",
+      "name": "연락대기",
+      "description": "클라이언트 응답 대기 중",
+      "autoTransition": false,
+      "nextStage": "meeting",
+      "timeout": { "days": 7, "action": "follow_up_or_archive" },
+      "monitoring": {
+        "checkIntervalHours": 12,
+        "checkMethod": "platform_notification_poll"
+      }
+    },
+    {
+      "id": "meeting",
+      "name": "미팅",
+      "description": "클라이언트와 미팅 진행",
+      "autoTransition": false,
+      "nextStage": "negotiation",
+      "timeout": { "days": 14, "action": "notify_stale" }
+    },
+    {
+      "id": "negotiation",
+      "name": "협상",
+      "description": "계약 조건 협의 중",
+      "autoTransition": false,
+      "nextStage": "contracted",
+      "timeout": { "days": 14, "action": "notify_stale" }
+    },
+    {
+      "id": "contracted",
+      "name": "계약완료",
+      "description": "계약 체결됨",
+      "autoTransition": false,
+      "nextStage": null,
+      "notifications": ["slack", "email", "log"]
+    },
+    {
+      "id": "lost",
+      "name": "실주",
+      "description": "지원 실패 또는 계약 불발",
+      "autoTransition": false,
+      "nextStage": null,
+      "metadata": { "trackReason": true }
+    }
+  ],
+  "automationRules": [
+    {
+      "trigger": "stage_enter:applied",
+      "action": "log_application_details",
+      "params": { "includeScreenshot": true }
+    },
+    {
+      "trigger": "stage_timeout:response_waiting",
+      "action": "send_follow_up_message",
+      "params": { "maxFollowUps": 1 }
+    },
+    {
+      "trigger": "stage_enter:contracted",
+      "action": "create_project_task",
+      "params": { "assignTo": "project_manager" }
+    },
+    {
+      "trigger": "stage_enter:lost",
+      "action": "log_loss_reason",
+      "params": { "requireReason": true }
+    }
+  ],
+  "dashboardMetrics": [
+    { "name": "total_discovered", "query": "count(*) WHERE stage != 'rejected'" },
+    { "name": "active_applications", "query": "count(*) WHERE stage IN ('applied','response_waiting','meeting','negotiation')" },
+    { "name": "conversion_rate", "query": "count(contracted) / count(applied) * 100" },
+    { "name": "avg_response_days", "query": "avg(days_between(applied_at, first_response_at))" },
+    { "name": "weekly_applications", "query": "count(applied) WHERE applied_at >= now() - 7d" }
+  ]
+}

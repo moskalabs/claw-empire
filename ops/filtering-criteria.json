@@ -1,0 +1,53 @@
+{
+  "$schema": "./schemas/filtering-criteria.schema.json",
+  "version": "1.0.0",
+  "updatedAt": "2026-02-26",
+  "description": "플랫폼별 프로젝트 지원 필터링 기준. 모든 조건을 AND로 충족해야 지원 대상으로 선정됨.",
+  "globalCriteria": {
+    "minBudgetKRW": 3000000,
+    "minDurationWeeks": 2,
+    "maxDurationWeeks": 24,
+    "techStackMatchRate": 0.6,
+    "excludeKeywords": ["단순반복", "데이터입력", "번역", "디자인만"],
+    "requiredKeywords": [],
+    "maxDaysSincePosted": 7,
+    "mustBeOpen": true
+  },
+  "teamTechStack": [
+    "React", "Next.js", "TypeScript", "Node.js", "Express",
+    "Python", "FastAPI", "Django",
+    "PostgreSQL", "MySQL", "MongoDB", "Redis",
+    "AWS", "GCP", "Docker", "Kubernetes",
+    "REST API", "GraphQL", "WebSocket",
+    "React Native", "Flutter",
+    "AI", "LLM", "ChatGPT", "Claude", "OpenAI",
+    "크롤링", "스크래핑", "자동화"
+  ],
+  "platformOverrides": {
+    "wishket": {
+      "minBudgetKRW": 5000000,
+      "preferredCategories": ["웹", "앱", "소프트웨어", "AI/데이터"],
+      "searchKeywords": ["React", "Node.js", "풀스택", "AI", "자동화", "웹개발", "앱개발"]
+    },
+    "freemoa": {
+      "minBudgetKRW": 3000000,
+      "preferredCategories": ["웹개발", "앱개발", "서버/백엔드", "AI/ML"],
+      "searchKeywords": ["웹", "앱", "풀스택", "API", "AI"]
+    },
+    "kmong": {
+      "minBudgetKRW": 2000000,
+      "preferredCategories": ["IT·프로그래밍", "웹사이트개발", "앱개발", "데이터/AI"],
+      "searchKeywords": ["웹개발", "앱개발", "API", "자동화"]
+    }
+  },
+  "scoringWeights": {
+    "budgetMatch": 0.25,
+    "techStackMatch": 0.30,
+    "durationFit": 0.15,
+    "recency": 0.15,
+    "categoryRelevance": 0.15
+  },
+  "autoApplyThreshold": 0.75,
+  "reviewRequiredThreshold": 0.55,
+  "rejectBelowThreshold": 0.55
+}

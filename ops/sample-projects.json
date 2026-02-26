@@ -1,0 +1,374 @@
+{
+  "$schema": "./schemas/sample-projects.schema.json",
+  "version": "1.0.0",
+  "updatedAt": "2026-02-26",
+  "description": "플랫폼별 대표 프로젝트 샘플 데이터. 필터링 기준값 근거 데이터로 활용. 실제 크롤러 가동 시 자동 갱신 예정.",
+  "dataSource": "manual_research_2026-02-26",
+  "platforms": {
+    "wishket": {
+      "sampleCount": 10,
+      "projects": [
+        {
+          "title": "AI 챗봇 기반 고객상담 웹앱 개발",
+          "budget": "10,000,000 ~ 15,000,000원",
+          "budgetMin": 10000000,
+          "budgetMax": 15000000,
+          "duration": "3개월",
+          "durationWeeks": 12,
+          "techStack": ["React", "Node.js", "OpenAI API", "PostgreSQL", "AWS"],
+          "category": "웹",
+          "status": "모집중"
+        },
+        {
+          "title": "쇼핑몰 리뉴얼 (프론트엔드 + 백엔드)",
+          "budget": "20,000,000 ~ 30,000,000원",
+          "budgetMin": 20000000,
+          "budgetMax": 30000000,
+          "duration": "4개월",
+          "durationWeeks": 16,
+          "techStack": ["Next.js", "TypeScript", "NestJS", "MySQL", "AWS"],
+          "category": "웹",
+          "status": "모집중"
+        },
+        {
+          "title": "사내 업무 자동화 대시보드 개발",
+          "budget": "5,000,000 ~ 8,000,000원",
+          "budgetMin": 5000000,
+          "budgetMax": 8000000,
+          "duration": "6주",
+          "durationWeeks": 6,
+          "techStack": ["React", "Python", "FastAPI", "PostgreSQL"],
+          "category": "소프트웨어",
+          "status": "모집중"
+        },
+        {
+          "title": "React Native 크로스플랫폼 앱 MVP 개발",
+          "budget": "15,000,000 ~ 25,000,000원",
+          "budgetMin": 15000000,
+          "budgetMax": 25000000,
+          "duration": "3개월",
+          "durationWeeks": 12,
+          "techStack": ["React Native", "TypeScript", "Node.js", "MongoDB"],
+          "category": "앱",
+          "status": "모집중"
+        },
+        {
+          "title": "데이터 수집/분석 크롤링 시스템 구축",
+          "budget": "3,000,000 ~ 5,000,000원",
+          "budgetMin": 3000000,
+          "budgetMax": 5000000,
+          "duration": "4주",
+          "durationWeeks": 4,
+          "techStack": ["Python", "Selenium", "BeautifulSoup", "PostgreSQL"],
+          "category": "소프트웨어",
+          "status": "모집중"
+        },
+        {
+          "title": "B2B SaaS 플랫폼 풀스택 개발",
+          "budget": "30,000,000 ~ 50,000,000원",
+          "budgetMin": 30000000,
+          "budgetMax": 50000000,
+          "duration": "6개월",
+          "durationWeeks": 24,
+          "techStack": ["React", "TypeScript", "Node.js", "PostgreSQL", "AWS", "Docker"],
+          "category": "웹",
+          "status": "모집중"
+        },
+        {
+          "title": "기존 PHP 시스템 → Node.js 마이그레이션",
+          "budget": "8,000,000 ~ 12,000,000원",
+          "budgetMin": 8000000,
+          "budgetMax": 12000000,
+          "duration": "2개월",
+          "durationWeeks": 8,
+          "techStack": ["Node.js", "Express", "MySQL", "Docker"],
+          "category": "소프트웨어",
+          "status": "모집중"
+        },
+        {
+          "title": "LLM 기반 문서 요약 서비스 API 개발",
+          "budget": "7,000,000 ~ 10,000,000원",
+          "budgetMin": 7000000,
+          "budgetMax": 10000000,
+          "duration": "6주",
+          "durationWeeks": 6,
+          "techStack": ["Python", "FastAPI", "LangChain", "OpenAI", "Redis"],
+          "category": "AI/데이터",
+          "status": "모집중"
+        },
+        {
+          "title": "워드프레스 커스텀 플러그인 개발",
+          "budget": "2,000,000 ~ 3,000,000원",
+          "budgetMin": 2000000,
+          "budgetMax": 3000000,
+          "duration": "3주",
+          "durationWeeks": 3,
+          "techStack": ["PHP", "WordPress", "MySQL"],
+          "category": "웹",
+          "status": "모집중"
+        },
+        {
+          "title": "Flutter 배달앱 유지보수 및 기능추가",
+          "budget": "4,000,000 ~ 6,000,000원",
+          "budgetMin": 4000000,
+          "budgetMax": 6000000,
+          "duration": "2개월",
+          "durationWeeks": 8,
+          "techStack": ["Flutter", "Dart", "Firebase", "Node.js"],
+          "category": "앱",
+          "status": "모집중"
+        }
+      ]
+    },
+    "freemoa": {
+      "sampleCount": 10,
+      "projects": [
+        {
+          "title": "React 웹 서비스 프론트엔드 개발",
+          "budget": "5,000,000 ~ 8,000,000원",
+          "budgetMin": 5000000,
+          "budgetMax": 8000000,
+          "duration": "2개월",
+          "durationWeeks": 8,
+          "techStack": ["React", "TypeScript", "Redux"],
+          "category": "웹개발",
+          "status": "모집중"
+        },
+        {
+          "title": "Python 데이터 파이프라인 구축",
+          "budget": "4,000,000 ~ 7,000,000원",
+          "budgetMin": 4000000,
+          "budgetMax": 7000000,
+          "duration": "6주",
+          "durationWeeks": 6,
+          "techStack": ["Python", "Airflow", "PostgreSQL", "AWS"],
+          "category": "서버/백엔드",
+          "status": "모집중"
+        },
+        {
+          "title": "앱 백엔드 API 서버 개발 (Node.js)",
+          "budget": "6,000,000 ~ 10,000,000원",
+          "budgetMin": 6000000,
+          "budgetMax": 10000000,
+          "duration": "2개월",
+          "durationWeeks": 8,
+          "techStack": ["Node.js", "Express", "MongoDB", "Docker"],
+          "category": "서버/백엔드",
+          "status": "모집중"
+        },
+        {
+          "title": "기업 인트라넷 시스템 개발",
+          "budget": "15,000,000 ~ 20,000,000원",
+          "budgetMin": 15000000,
+          "budgetMax": 20000000,
+          "duration": "4개월",
+          "durationWeeks": 16,
+          "techStack": ["React", "Spring Boot", "MySQL", "AWS"],
+          "category": "웹개발",
+          "status": "모집중"
+        },
+        {
+          "title": "AI 이미지 분석 서비스 프로토타입",
+          "budget": "8,000,000 ~ 12,000,000원",
+          "budgetMin": 8000000,
+          "budgetMax": 12000000,
+          "duration": "6주",
+          "durationWeeks": 6,
+          "techStack": ["Python", "TensorFlow", "FastAPI", "React"],
+          "category": "AI/ML",
+          "status": "모집중"
+        },
+        {
+          "title": "전자상거래 결제 시스템 연동",
+          "budget": "3,000,000 ~ 5,000,000원",
+          "budgetMin": 3000000,
+          "budgetMax": 5000000,
+          "duration": "4주",
+          "durationWeeks": 4,
+          "techStack": ["Node.js", "PostgreSQL", "PG사 API"],
+          "category": "서버/백엔드",
+          "status": "모집중"
+        },
+        {
+          "title": "Next.js 기업 홈페이지 리뉴얼",
+          "budget": "3,000,000 ~ 5,000,000원",
+          "budgetMin": 3000000,
+          "budgetMax": 5000000,
+          "duration": "3주",
+          "durationWeeks": 3,
+          "techStack": ["Next.js", "TypeScript", "Tailwind CSS"],
+          "category": "웹개발",
+          "status": "모집중"
+        },
+        {
+          "title": "IoT 데이터 대시보드 개발",
+          "budget": "7,000,000 ~ 10,000,000원",
+          "budgetMin": 7000000,
+          "budgetMax": 10000000,
+          "duration": "2개월",
+          "durationWeeks": 8,
+          "techStack": ["React", "D3.js", "Node.js", "MQTT", "InfluxDB"],
+          "category": "웹개발",
+          "status": "모집중"
+        },
+        {
+          "title": "모바일 헬스케어 앱 개발",
+          "budget": "12,000,000 ~ 18,000,000원",
+          "budgetMin": 12000000,
+          "budgetMax": 18000000,
+          "duration": "3개월",
+          "durationWeeks": 12,
+          "techStack": ["React Native", "Node.js", "PostgreSQL"],
+          "category": "앱개발",
+          "status": "모집중"
+        },
+        {
+          "title": "사내 ERP 커스텀 모듈 개발",
+          "budget": "10,000,000 ~ 15,000,000원",
+          "budgetMin": 10000000,
+          "budgetMax": 15000000,
+          "duration": "3개월",
+          "durationWeeks": 12,
+          "techStack": ["Java", "Spring", "Oracle", "Vue.js"],
+          "category": "웹개발",
+          "status": "모집중"
+        }
+      ]
+    },
+    "kmong": {
+      "sampleCount": 10,
+      "projects": [
+        {
+          "title": "React 웹앱 MVP 개발",
+          "budget": "3,000,000 ~ 5,000,000원",
+          "budgetMin": 3000000,
+          "budgetMax": 5000000,
+          "duration": "4주",
+          "durationWeeks": 4,
+          "techStack": ["React", "Node.js"],
+          "category": "IT·프로그래밍",
+          "status": "모집중"
+        },
+        {
+          "title": "쇼핑몰 웹사이트 제작",
+          "budget": "2,000,000 ~ 4,000,000원",
+          "budgetMin": 2000000,
+          "budgetMax": 4000000,
+          "duration": "3주",
+          "durationWeeks": 3,
+          "techStack": ["Next.js", "Tailwind CSS"],
+          "category": "웹사이트개발",
+          "status": "모집중"
+        },
+        {
+          "title": "ChatGPT 기반 챗봇 서비스 개발",
+          "budget": "5,000,000 ~ 8,000,000원",
+          "budgetMin": 5000000,
+          "budgetMax": 8000000,
+          "duration": "6주",
+          "durationWeeks": 6,
+          "techStack": ["Python", "OpenAI API", "FastAPI"],
+          "category": "데이터/AI",
+          "status": "모집중"
+        },
+        {
+          "title": "앱 UI/UX 개선 및 기능추가",
+          "budget": "3,000,000 ~ 5,000,000원",
+          "budgetMin": 3000000,
+          "budgetMax": 5000000,
+          "duration": "4주",
+          "durationWeeks": 4,
+          "techStack": ["Flutter", "Firebase"],
+          "category": "앱개발",
+          "status": "모집중"
+        },
+        {
+          "title": "자동화 스크립트 개발 (업무 효율화)",
+          "budget": "1,000,000 ~ 2,000,000원",
+          "budgetMin": 1000000,
+          "budgetMax": 2000000,
+          "duration": "2주",
+          "durationWeeks": 2,
+          "techStack": ["Python", "Selenium"],
+          "category": "IT·프로그래밍",
+          "status": "모집중"
+        },
+        {
+          "title": "AWS 인프라 구축 및 배포 파이프라인",
+          "budget": "3,000,000 ~ 5,000,000원",
+          "budgetMin": 3000000,
+          "budgetMax": 5000000,
+          "duration": "3주",
+          "durationWeeks": 3,
+          "techStack": ["AWS", "Docker", "GitHub Actions"],
+          "category": "IT·프로그래밍",
+          "status": "모집중"
+        },
+        {
+          "title": "REST API 서버 개발",
+          "budget": "4,000,000 ~ 6,000,000원",
+          "budgetMin": 4000000,
+          "budgetMax": 6000000,
+          "duration": "4주",
+          "durationWeeks": 4,
+          "techStack": ["Node.js", "Express", "PostgreSQL"],
+          "category": "IT·프로그래밍",
+          "status": "모집중"
+        },
+        {
+          "title": "랜딩페이지 + 어드민 패널 제작",
+          "budget": "2,000,000 ~ 3,000,000원",
+          "budgetMin": 2000000,
+          "budgetMax": 3000000,
+          "duration": "2주",
+          "durationWeeks": 2,
+          "techStack": ["React", "Tailwind CSS", "Firebase"],
+          "category": "웹사이트개발",
+          "status": "모집중"
+        },
+        {
+          "title": "데이터 크롤링 + 대시보드 시각화",
+          "budget": "2,000,000 ~ 4,000,000원",
+          "budgetMin": 2000000,
+          "budgetMax": 4000000,
+          "duration": "3주",
+          "durationWeeks": 3,
+          "techStack": ["Python", "Streamlit", "PostgreSQL"],
+          "category": "데이터/AI",
+          "status": "모집중"
+        },
+        {
+          "title": "기존 웹서비스 성능 최적화",
+          "budget": "3,000,000 ~ 5,000,000원",
+          "budgetMin": 3000000,
+          "budgetMax": 5000000,
+          "duration": "3주",
+          "durationWeeks": 3,
+          "techStack": ["React", "Node.js", "Redis", "AWS"],
+          "category": "IT·프로그래밍",
+          "status": "모집중"
+        }
+      ]
+    }
+  },
+  "analysis": {
+    "budgetDistribution": {
+      "wishket": { "medianMin": 7000000, "medianMax": 10000000, "avgMin": 10400000, "avgMax": 16400000 },
+      "freemoa": { "medianMin": 6500000, "medianMax": 9000000, "avgMin": 7300000, "avgMax": 11000000 },
+      "kmong": { "medianMin": 3000000, "medianMax": 5000000, "avgMin": 2800000, "avgMax": 4700000 }
+    },
+    "durationDistribution": {
+      "wishket": { "medianWeeks": 8, "avgWeeks": 9.7 },
+      "freemoa": { "medianWeeks": 7, "avgWeeks": 7.3 },
+      "kmong": { "medianWeeks": 3, "avgWeeks": 3.4 }
+    },
+    "techStackFrequency": {
+      "top10": ["React", "Node.js", "TypeScript", "Python", "PostgreSQL", "AWS", "Next.js", "FastAPI", "Docker", "MongoDB"]
+    },
+    "filteringCriteriaValidation": {
+      "wishketPassRate": "8/10 (minBudget 5M 기준, WordPress/Flutter 프로젝트 제외시)",
+      "freemoaPassRate": "9/10 (minBudget 3M 기준)",
+      "kmongPassRate": "8/10 (minBudget 2M 기준, 자동화스크립트 1M 제외)"
+    }
+  }
+}

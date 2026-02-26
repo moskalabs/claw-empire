@@ -1,0 +1,47 @@
+{
+  "$schema": "./schemas/crawl-schedule.schema.json",
+  "version": "1.0.0",
+  "updatedAt": "2026-02-26",
+  "description": "플랫폼별 크롤링 스케줄 및 모니터링 설정",
+  "schedule": {
+    "projectDiscovery": {
+      "cron": "0 9,14,19 * * 1-5",
+      "description": "평일 09:00, 14:00, 19:00 KST에 신규 프로젝트 크롤링",
+      "platforms": ["wishket", "freemoa", "kmong"],
+      "maxPagesPerRun": 5,
+      "onlyNewSinceLastRun": true
+    },
+    "applicationStatusCheck": {
+      "cron": "0 10,16 * * 1-5",
+      "description": "평일 10:00, 16:00 KST에 지원 상태 확인",
+      "platforms": ["wishket", "freemoa", "kmong"],
+      "checkMethod": "platform_notification_poll"
+    },
+    "weeklyReport": {
+      "cron": "0 18 * * 5",
+      "description": "매주 금요일 18:00 KST 주간 리포트 생성",
+      "reportType": "weekly_summary",
+      "includeMetrics": ["total_discovered", "total_applied", "conversion_rate", "active_pipeline"]
+    }
+  },
+  "errorHandling": {
+    "maxRetries": 3,
+    "retryDelaySeconds": 60,
+    "onPersistentFailure": "notify_ops_team",
+    "captchaDetection": {
+      "enabled": true,
+      "action": "pause_and_notify"
+    },
+    "rateLimitDetection": {
+      "enabled": true,
+      "action": "backoff_exponential",
+      "maxBackoffMinutes": 30
+    }
+  },
+  "logging": {
+    "level": "info",
+    "destination": "logs/ops-crawler.log",
+    "rotationPolicy": "daily",
+    "retentionDays": 30
+  }
+}
