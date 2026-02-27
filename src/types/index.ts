@@ -7,33 +7,40 @@ export interface Department {
   id: string;
   name: string;
   name_ko: string;
+  name_ja?: string | null;
+  name_zh?: string | null;
   icon: string;
   color: string;
   description: string | null;
+  prompt: string | null;
   sort_order: number;
   created_at: number;
   agent_count?: number;
 }
 
 // Agent roles
-export type AgentRole = 'team_leader' | 'senior' | 'junior' | 'intern';
-export type AgentStatus = 'idle' | 'working' | 'break' | 'offline';
-export type CliProvider = 'claude' | 'codex' | 'gemini' | 'opencode' | 'copilot' | 'antigravity' | 'api';
-export type MeetingReviewDecision = 'reviewing' | 'approved' | 'hold';
+export type AgentRole = "team_leader" | "senior" | "junior" | "intern";
+export type AgentStatus = "idle" | "working" | "break" | "offline";
+export type CliProvider = "claude" | "codex" | "gemini" | "opencode" | "copilot" | "antigravity" | "api";
+export type MeetingReviewDecision = "reviewing" | "approved" | "hold";
 
 export interface Agent {
   id: string;
   name: string;
   name_ko: string;
-  department_id: string;
+  name_ja?: string | null;
+  name_zh?: string | null;
+  department_id: string | null;
   department?: Department;
   role: AgentRole;
   cli_provider: CliProvider;
   oauth_account_id?: string | null;
   api_provider_id?: string | null;
   api_model?: string | null;
+  cli_model?: string | null;
+  cli_reasoning_level?: string | null;
   avatar_emoji: string;
-  sprite_id?: number | null;
+sprite_number?: number | null;
   avatar_url?: string | null;
   personality: string | null;
   status: AgentStatus;
@@ -52,9 +59,43 @@ export interface MeetingPresence {
   until: number;
 }
 
+export interface SubAgent {
+  id: string;
+  parentAgentId: string;
+  task: string;
+  status: "working" | "done";
+}
+
+export interface CrossDeptDelivery {
+  id: string;
+  fromAgentId: string;
+  toAgentId: string;
+}
+
+export interface CeoOfficeCall {
+  id: string;
+  fromAgentId: string;
+  seatIndex: number;
+  phase: "kickoff" | "review";
+  action?: "arrive" | "speak" | "dismiss";
+  line?: string;
+  decision?: MeetingReviewDecision;
+  taskId?: string;
+  instant?: boolean;
+  holdUntil?: number;
+}
+
 // Task
-export type TaskStatus = 'inbox' | 'planned' | 'collaborating' | 'in_progress' | 'review' | 'done' | 'pending' | 'cancelled';
-export type TaskType = 'general' | 'development' | 'design' | 'analysis' | 'presentation' | 'documentation';
+export type TaskStatus =
+  | "inbox"
+  | "planned"
+  | "collaborating"
+  | "in_progress"
+  | "review"
+  | "done"
+  | "pending"
+  | "cancelled";
+export type TaskType = "general" | "development" | "design" | "analysis" | "presentation" | "documentation";
 
 export interface Task {
   id: string;
@@ -79,11 +120,15 @@ export interface Task {
   hidden?: number;
 }
 
+export type AssignmentMode = "auto" | "manual";
+
 export interface Project {
   id: string;
   name: string;
   project_path: string;
   core_goal: string;
+  assignment_mode: AssignmentMode;
+  assigned_agent_ids?: string[];
   last_used_at: number | null;
   created_at: number;
   updated_at: number;
@@ -114,10 +159,10 @@ export interface MeetingMinuteEntry {
 export interface MeetingMinute {
   id: string;
   task_id: string;
-  meeting_type: 'planned' | 'review';
+  meeting_type: "planned" | "review";
   round: number;
   title: string;
-  status: 'in_progress' | 'completed' | 'revision_requested' | 'failed';
+  status: "in_progress" | "completed" | "revision_requested" | "failed";
   started_at: number;
   completed_at: number | null;
   created_at: number;
@@ -125,9 +170,9 @@ export interface MeetingMinute {
 }
 
 // Messages
-export type SenderType = 'ceo' | 'agent' | 'system';
-export type ReceiverType = 'agent' | 'department' | 'all';
-export type MessageType = 'chat' | 'task_assign' | 'announcement' | 'directive' | 'report' | 'status_update';
+export type SenderType = "ceo" | "agent" | "system";
+export type ReceiverType = "agent" | "department" | "all";
+export type MessageType = "chat" | "task_assign" | "announcement" | "directive" | "report" | "status_update";
 
 export interface Message {
   id: string;
@@ -189,7 +234,7 @@ export interface CompanyStats {
 }
 
 // SubTask
-export type SubTaskStatus = 'pending' | 'in_progress' | 'done' | 'blocked';
+export type SubTaskStatus = "pending" | "in_progress" | "done" | "blocked";
 
 export interface SubTask {
   id: string;
@@ -208,18 +253,21 @@ export interface SubTask {
 
 // WebSocket Events
 export type WSEventType =
-  | 'task_update'
-  | 'agent_status'
-  | 'new_message'
-  | 'announcement'
-  | 'cli_output'
-  | 'cli_usage_update'
-  | 'subtask_update'
-  | 'cross_dept_delivery'
-  | 'ceo_office_call'
-  | 'chat_stream'
-  | 'task_report'
-  | 'connected';
+  | "task_update"
+  | "agent_status"
+  | "agent_created"
+  | "agent_deleted"
+  | "departments_changed"
+  | "new_message"
+  | "announcement"
+  | "cli_output"
+  | "cli_usage_update"
+  | "subtask_update"
+  | "cross_dept_delivery"
+  | "ceo_office_call"
+  | "chat_stream"
+  | "task_report"
+  | "connected";
 
 export interface WSEvent {
   type: WSEventType;
@@ -228,7 +276,7 @@ export interface WSEvent {
 
 // CLI Model info (rich model data from providers like Codex)
 export interface ReasoningLevelOption {
-  effort: string;       // "low" | "medium" | "high" | "xhigh"
+  effort: string; // "low" | "medium" | "high" | "xhigh"
   description: string;
 }
 
@@ -245,9 +293,9 @@ export type CliModelsResponse = Record<string, CliModelInfo[]>;
 // Settings
 export interface ProviderModelConfig {
   model: string;
-  subModel?: string;  // 서브 에이전트(알바생) 모델 (claude, codex만 해당)
-  reasoningLevel?: string;  // Codex: "low"|"medium"|"high"|"xhigh"
-  subModelReasoningLevel?: string;  // 알바생 추론 레벨 (codex만 해당)
+  subModel?: string; // 서브 에이전트(알바생) 모델 (claude, codex만 해당)
+  reasoningLevel?: string; // Codex: "low"|"medium"|"high"|"xhigh"
+  subModelReasoningLevel?: string; // 알바생 추론 레벨 (codex만 해당)
 }
 
 export interface RoomTheme {
@@ -257,6 +305,34 @@ export interface RoomTheme {
   accent: number;
 }
 
+export const MESSENGER_CHANNELS = [
+  "telegram",
+  "whatsapp",
+  "discord",
+  "googlechat",
+  "slack",
+  "signal",
+  "imessage",
+] as const;
+
+export type MessengerChannelType = (typeof MESSENGER_CHANNELS)[number];
+
+export interface MessengerSessionConfig {
+  id: string;
+  name: string;
+  targetId: string;
+  enabled: boolean;
+  agentId?: string;
+}
+
+export interface MessengerChannelConfig {
+  token: string;
+  sessions: MessengerSessionConfig[];
+  receiveEnabled?: boolean;
+}
+
+export type MessengerChannelsConfig = Record<MessengerChannelType, MessengerChannelConfig>;
+
 export interface CompanySettings {
   companyName: string;
   ceoName: string;
@@ -264,29 +340,44 @@ export interface CompanySettings {
   autoUpdateEnabled: boolean;
   autoUpdateNoticePending?: boolean;
   oauthAutoSwap?: boolean;
-  theme: 'dark' | 'light';
+  theme: "dark" | "light";
   language: UiLanguage;
   defaultProvider: CliProvider;
   providerModelConfig?: Record<string, ProviderModelConfig>;
   roomThemes?: Record<string, RoomTheme>;
+  messengerChannels?: MessengerChannelsConfig;
 }
 
 export const DEFAULT_SETTINGS: CompanySettings = {
-  companyName: 'Claw-Empire',
-  ceoName: 'CEO',
+  companyName: "Claw-Empire",
+  ceoName: "CEO",
   autoAssign: true,
   autoUpdateEnabled: false,
   autoUpdateNoticePending: false,
   oauthAutoSwap: true,
-  theme: 'dark',
-  language: 'en',
-  defaultProvider: 'claude',
+  theme: "dark",
+  language: "en",
+  defaultProvider: "claude",
   providerModelConfig: {
-    claude:      { model: "claude-opus-4-6", subModel: "claude-sonnet-4-6" },
-    codex:       { model: "gpt-5.3-codex", reasoningLevel: "xhigh", subModel: "gpt-5.3-codex", subModelReasoningLevel: "high" },
-    gemini:      { model: "gemini-3-pro-preview" },
-    opencode:    { model: "github-copilot/claude-sonnet-4.6" },
-    copilot:     { model: "github-copilot/claude-sonnet-4.6" },
+    claude: { model: "claude-opus-4-6", subModel: "claude-sonnet-4-6" },
+    codex: {
+      model: "gpt-5.3-codex",
+      reasoningLevel: "xhigh",
+      subModel: "gpt-5.3-codex",
+      subModelReasoningLevel: "high",
+    },
+    gemini: { model: "gemini-3-pro-preview" },
+    opencode: { model: "github-copilot/claude-sonnet-4.6" },
+    copilot: { model: "github-copilot/claude-sonnet-4.6" },
     antigravity: { model: "google/antigravity-gemini-3-pro" },
+  },
+  messengerChannels: {
+    telegram: { token: "", sessions: [], receiveEnabled: true },
+    whatsapp: { token: "", sessions: [], receiveEnabled: false },
+    discord: { token: "", sessions: [], receiveEnabled: false },
+    googlechat: { token: "", sessions: [], receiveEnabled: false },
+    slack: { token: "", sessions: [], receiveEnabled: false },
+    signal: { token: "", sessions: [], receiveEnabled: false },
+    imessage: { token: "", sessions: [], receiveEnabled: false },
   },
 };

@@ -7,89 +7,21 @@ import {
   type SkillHistoryProvider,
   type SkillLearningHistoryEntry,
 } from "../api";
-import { type Agent, type AgentRole } from "../types";
+import { type Agent } from "../types";
 import AgentAvatar from "./AgentAvatar";
+import {
+  HISTORY_PREVIEW_COUNT,
+  PROVIDER_ORDER,
+  learningRowKey,
+  normalizeSkillLabel,
+  pickRepresentativeForProvider,
+  providerLabel,
+  relativeTime,
+  statusClass,
+  statusLabel,
+} from "./skill-history/utils";
 
-const PROVIDER_ORDER: SkillHistoryProvider[] = [
-  "claude",
-  "codex",
-  "gemini",
-  "opencode",
-  "copilot",
-  "antigravity",
-  "api",
-];
-const HISTORY_PREVIEW_COUNT = 3;
 type UnlearnEffect = "pot" | "hammer";
-
-const ROLE_ORDER: Record<AgentRole, number> = {
-  team_leader: 0,
-  senior: 1,
-  junior: 2,
-  intern: 3,
-};
-
-function providerLabel(provider: SkillHistoryProvider): string {
-  if (provider === "claude") return "Claude Code";
-  if (provider === "codex") return "Codex";
-  if (provider === "gemini") return "Gemini";
-  if (provider === "opencode") return "OpenCode";
-  if (provider === "copilot") return "GitHub Copilot";
-  if (provider === "antigravity") return "Antigravity";
-  return "API Provider";
-}
-
-function statusLabel(status: SkillLearningHistoryEntry["status"]): string {
-  if (status === "queued") return "Queued";
-  if (status === "running") return "Running";
-  if (status === "succeeded") return "Succeeded";
-  return "Failed";
-}
-
-function statusClass(status: SkillLearningHistoryEntry["status"]): string {
-  if (status === "succeeded") return "border-emerald-400/40 bg-emerald-500/10 text-emerald-300";
-  if (status === "running") return "border-amber-400/40 bg-amber-500/10 text-amber-200";
-  if (status === "queued") return "border-slate-500/40 bg-slate-600/10 text-slate-300";
-  return "border-rose-400/40 bg-rose-500/10 text-rose-300";
-}
-
-function relativeTime(timestamp: number | null | undefined): string {
-  if (!timestamp || !Number.isFinite(timestamp)) return "-";
-  const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (diffSec < 60) return `${diffSec}s ago`;
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHour = Math.floor(diffMin / 60);
-  if (diffHour < 24) return `${diffHour}h ago`;
-  const diffDay = Math.floor(diffHour / 24);
-  if (diffDay < 30) return `${diffDay}d ago`;
-  const diffMonth = Math.floor(diffDay / 30);
-  if (diffMonth < 12) return `${diffMonth}mo ago`;
-  const diffYear = Math.floor(diffMonth / 12);
-  return `${diffYear}y ago`;
-}
-
-function normalizeSkillLabel(row: { repo: string; skill_id: string; skill_label: string }): string {
-  if (row.skill_label && row.skill_label.trim()) return row.skill_label;
-  if (row.skill_id && row.skill_id.trim()) return `${row.repo}#${row.skill_id}`;
-  return row.repo;
-}
-
-function learningRowKey(row: { provider: SkillHistoryProvider; repo: string; skill_id: string }): string {
-  return `${row.provider}:${row.repo}:${row.skill_id}`;
-}
-
-function pickRepresentativeForProvider(agents: Agent[], provider: SkillHistoryProvider): Agent | null {
-  const candidates = agents.filter((agent) => agent.cli_provider === provider);
-  if (candidates.length === 0) return null;
-  const sorted = [...candidates].sort((a, b) => {
-    const roleGap = ROLE_ORDER[a.role] - ROLE_ORDER[b.role];
-    if (roleGap !== 0) return roleGap;
-    if (b.stats_xp !== a.stats_xp) return b.stats_xp - a.stats_xp;
-    return a.id.localeCompare(b.id);
-  });
-  return sorted[0];
-}
 
 interface SkillHistoryPanelProps {
   agents: Agent[];
@@ -240,8 +172,8 @@ export default function SkillHistoryPanel({
                 item.repo === row.repo &&
                 item.skill_id === row.skill_id &&
                 item.status === "succeeded"
-              )
-          )
+              ),
+          ),
         );
         triggerUnlearnEffect(rowKey, row.provider);
       }
@@ -262,7 +194,9 @@ export default function SkillHistoryPanel({
   const hiddenHistoryCount = Math.max(0, historyRows.length - HISTORY_PREVIEW_COUNT);
 
   return (
-    <div className={`skill-history-panel flex h-full min-h-[360px] flex-col rounded-xl border border-slate-700/60 bg-slate-900/60 ${className}`}>
+    <div
+      className={`skill-history-panel flex h-full min-h-[360px] flex-col rounded-xl border border-slate-700/60 bg-slate-900/60 ${className}`}
+    >
       <div className="flex items-center justify-between gap-2 border-b border-slate-700/60 px-3 py-2.5">
         <div className="flex items-center gap-1">
           <button
@@ -325,9 +259,7 @@ export default function SkillHistoryPanel({
         ))}
       </div>
 
-      <div className="px-3 pb-2 text-[10px] text-slate-500">
-        Retention: {retentionDays} days
-      </div>
+      <div className="px-3 pb-2 text-[10px] text-slate-500">Retention: {retentionDays} days</div>
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
         {loading && historyRows.length === 0 && availableRows.length === 0 && (
@@ -353,67 +285,66 @@ export default function SkillHistoryPanel({
           </div>
         )}
 
-        {tab === "history" && visibleHistoryRows.map((row) => {
-          const agent = representatives.get(row.provider) ?? null;
-          const label = normalizeSkillLabel(row);
-          const eventAt = row.run_completed_at ?? row.updated_at ?? row.created_at;
-          const rowKey = learningRowKey(row);
-          const isUnlearning = unlearningKeys.includes(rowKey);
-          const unlearnEffect = unlearnEffects[rowKey];
-          const canUnlearn = row.status === "succeeded";
-          return (
-            <div key={row.id} className="skill-history-card rounded-lg border border-slate-700/70 bg-slate-800/50 p-2.5">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold text-slate-100">{label}</div>
-                  <div className="mt-0.5 truncate text-[10px] text-slate-500">{row.repo}</div>
-                </div>
-                <span className={`rounded-full border px-1.5 py-0.5 text-[10px] ${statusClass(row.status)}`}>
-                  {statusLabel(row.status)}
-                </span>
-              </div>
-              <div className="skill-history-meta mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-400">
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className={`relative h-5 w-5 overflow-hidden rounded-md bg-slate-800/80 ${unlearnEffect ? "unlearn-avatar-hit" : ""}`}>
-                    <AgentAvatar agent={agent ?? undefined} agents={agents} size={20} rounded="xl" />
-                    {unlearnEffect === "pot" && (
-                      <span className="unlearn-pot-drop-sm">🪴</span>
-                    )}
-                    {unlearnEffect === "hammer" && (
-                      <span className="unlearn-hammer-swing-sm">🔨</span>
-                    )}
-                    {unlearnEffect && (
-                      <span className="unlearn-hit-text-sm">Bonk!</span>
-                    )}
+        {tab === "history" &&
+          visibleHistoryRows.map((row) => {
+            const agent = representatives.get(row.provider) ?? null;
+            const label = normalizeSkillLabel(row);
+            const eventAt = row.run_completed_at ?? row.updated_at ?? row.created_at;
+            const rowKey = learningRowKey(row);
+            const isUnlearning = unlearningKeys.includes(rowKey);
+            const unlearnEffect = unlearnEffects[rowKey];
+            const canUnlearn = row.status === "succeeded";
+            return (
+              <div
+                key={row.id}
+                className="skill-history-card rounded-lg border border-slate-700/70 bg-slate-800/50 p-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-slate-100">{label}</div>
+                    <div className="mt-0.5 truncate text-[10px] text-slate-500">{row.repo}</div>
                   </div>
-                  <span className="truncate">
-                    {providerLabel(row.provider)}{agent ? ` · ${agent.name}` : ""}
+                  <span className={`rounded-full border px-1.5 py-0.5 text-[10px] ${statusClass(row.status)}`}>
+                    {statusLabel(row.status)}
                   </span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  {canUnlearn && (
-                    <button
-                      type="button"
-                      onClick={() => void handleUnlearn(row)}
-                      disabled={isUnlearning}
-                      className={`skill-unlearn-btn rounded-md border px-1.5 py-0.5 text-[10px] transition-all ${
-                        isUnlearning
-                          ? "cursor-not-allowed border-slate-700 text-slate-600"
-                          : "border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
-                      }`}
+                <div className="skill-history-meta mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div
+                      className={`relative h-5 w-5 overflow-hidden rounded-md bg-slate-800/80 ${unlearnEffect ? "unlearn-avatar-hit" : ""}`}
                     >
-                      {isUnlearning ? "Unlearning..." : "Unlearn"}
-                    </button>
-                  )}
-                  <span className="skill-history-time text-slate-500">{relativeTime(eventAt)}</span>
+                      <AgentAvatar agent={agent ?? undefined} agents={agents} size={20} rounded="xl" />
+                      {unlearnEffect === "pot" && <span className="unlearn-pot-drop-sm">🪴</span>}
+                      {unlearnEffect === "hammer" && <span className="unlearn-hammer-swing-sm">🔨</span>}
+                      {unlearnEffect && <span className="unlearn-hit-text-sm">Bonk!</span>}
+                    </div>
+                    <span className="truncate">
+                      {providerLabel(row.provider)}
+                      {agent ? ` · ${agent.name}` : ""}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {canUnlearn && (
+                      <button
+                        type="button"
+                        onClick={() => void handleUnlearn(row)}
+                        disabled={isUnlearning}
+                        className={`skill-unlearn-btn rounded-md border px-1.5 py-0.5 text-[10px] transition-all ${
+                          isUnlearning
+                            ? "cursor-not-allowed border-slate-700 text-slate-600"
+                            : "border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+                        }`}
+                      >
+                        {isUnlearning ? "Unlearning..." : "Unlearn"}
+                      </button>
+                    )}
+                    <span className="skill-history-time text-slate-500">{relativeTime(eventAt)}</span>
+                  </div>
                 </div>
+                {row.error && <div className="mt-1 break-words text-[10px] text-rose-300">{row.error}</div>}
               </div>
-              {row.error && (
-                <div className="mt-1 break-words text-[10px] text-rose-300">{row.error}</div>
-              )}
-            </div>
-          );
-        })}
+            );
+          })}
 
         {tab === "history" && hiddenHistoryCount > 0 && (
           <div className="flex justify-center pt-1">
@@ -433,65 +364,61 @@ export default function SkillHistoryPanel({
           </div>
         )}
 
-        {tab === "available" && availableRows.map((row) => {
-          const agent = representatives.get(row.provider) ?? null;
-          const label = normalizeSkillLabel(row);
-          const rowKey = learningRowKey(row);
-          const isUnlearning = unlearningKeys.includes(rowKey);
-          const unlearnEffect = unlearnEffects[rowKey];
-          return (
-            <div key={`${row.provider}-${row.repo}-${row.skill_id}`} className="skill-history-card rounded-lg border border-slate-700/70 bg-slate-800/50 p-2.5">
-              <div className="truncate text-xs font-semibold text-slate-100">{label}</div>
-              <div className="mt-0.5 truncate text-[10px] text-slate-500">{row.repo}</div>
-              <div className="skill-history-meta mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-400">
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className={`relative h-5 w-5 overflow-hidden rounded-md bg-slate-800/80 ${unlearnEffect ? "unlearn-avatar-hit" : ""}`}>
-                    <AgentAvatar agent={agent ?? undefined} agents={agents} size={20} rounded="xl" />
-                    {unlearnEffect === "pot" && (
-                      <span className="unlearn-pot-drop-sm">🪴</span>
-                    )}
-                    {unlearnEffect === "hammer" && (
-                      <span className="unlearn-hammer-swing-sm">🔨</span>
-                    )}
-                    {unlearnEffect && (
-                      <span className="unlearn-hit-text-sm">Bonk!</span>
-                    )}
+        {tab === "available" &&
+          availableRows.map((row) => {
+            const agent = representatives.get(row.provider) ?? null;
+            const label = normalizeSkillLabel(row);
+            const rowKey = learningRowKey(row);
+            const isUnlearning = unlearningKeys.includes(rowKey);
+            const unlearnEffect = unlearnEffects[rowKey];
+            return (
+              <div
+                key={`${row.provider}-${row.repo}-${row.skill_id}`}
+                className="skill-history-card rounded-lg border border-slate-700/70 bg-slate-800/50 p-2.5"
+              >
+                <div className="truncate text-xs font-semibold text-slate-100">{label}</div>
+                <div className="mt-0.5 truncate text-[10px] text-slate-500">{row.repo}</div>
+                <div className="skill-history-meta mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div
+                      className={`relative h-5 w-5 overflow-hidden rounded-md bg-slate-800/80 ${unlearnEffect ? "unlearn-avatar-hit" : ""}`}
+                    >
+                      <AgentAvatar agent={agent ?? undefined} agents={agents} size={20} rounded="xl" />
+                      {unlearnEffect === "pot" && <span className="unlearn-pot-drop-sm">🪴</span>}
+                      {unlearnEffect === "hammer" && <span className="unlearn-hammer-swing-sm">🔨</span>}
+                      {unlearnEffect && <span className="unlearn-hit-text-sm">Bonk!</span>}
+                    </div>
+                    <span className="truncate">
+                      {providerLabel(row.provider)}
+                      {agent ? ` · ${agent.name}` : ""}
+                    </span>
                   </div>
-                  <span className="truncate">
-                    {providerLabel(row.provider)}{agent ? ` · ${agent.name}` : ""}
-                  </span>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleUnlearn(row)}
-                    disabled={isUnlearning}
-                    className={`skill-unlearn-btn rounded-md border px-1.5 py-0.5 text-[10px] transition-all ${
-                      isUnlearning
-                        ? "cursor-not-allowed border-slate-700 text-slate-600"
-                        : "border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
-                    }`}
-                  >
-                    {isUnlearning ? "Unlearning..." : "Unlearn"}
-                  </button>
-                  <span className="skill-history-time text-slate-500">{relativeTime(row.learned_at)}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleUnlearn(row)}
+                      disabled={isUnlearning}
+                      className={`skill-unlearn-btn rounded-md border px-1.5 py-0.5 text-[10px] transition-all ${
+                        isUnlearning
+                          ? "cursor-not-allowed border-slate-700 text-slate-600"
+                          : "border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+                      }`}
+                    >
+                      {isUnlearning ? "Unlearning..." : "Unlearn"}
+                    </button>
+                    <span className="skill-history-time text-slate-500">{relativeTime(row.learned_at)}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
       </div>
       {centerBonk && (
         <div className="pointer-events-none fixed inset-0 z-[120] flex items-center justify-center">
           <div className="skill-history-center-card unlearn-center-card rounded-2xl border border-rose-400/30 bg-slate-900/90 px-6 py-4 shadow-2xl shadow-black/50 backdrop-blur-sm">
             <div className="relative mx-auto h-20 w-20 overflow-visible">
               <div className="unlearn-avatar-hit">
-                <AgentAvatar
-                  agent={centerBonk.agent ?? undefined}
-                  agents={agents}
-                  size={80}
-                  rounded="xl"
-                />
+                <AgentAvatar agent={centerBonk.agent ?? undefined} agents={agents} size={80} rounded="xl" />
               </div>
               <span className="unlearn-hammer-swing-center">🔨</span>
               <span className="unlearn-hit-text-center">Bonk!</span>

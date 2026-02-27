@@ -314,7 +314,7 @@ export async function getMeetingPresence(): Promise<MeetingPresence[]> {
 
 export async function updateAgent(
   id: string,
-  data: Partial<Pick<Agent, 'name' | 'name_ko' | 'avatar_emoji' | 'sprite_id' | 'avatar_url' | 'status' | 'current_task_id' | 'department_id' | 'role' | 'cli_provider' | 'oauth_account_id' | 'api_provider_id' | 'api_model' | 'personality'>>,
+  data: Partial<Pick<Agent, 'name' | 'name_ko' | 'avatar_emoji' | 'sprite_number' | 'avatar_url' | 'status' | 'current_task_id' | 'department_id' | 'role' | 'cli_provider' | 'oauth_account_id' | 'api_provider_id' | 'api_model' | 'personality'>>,
 ): Promise<void> {
   await patch(`/api/agents/${id}`, data);
 }
@@ -947,7 +947,7 @@ export async function getWorktrees(): Promise<{ ok: boolean; worktrees: Worktree
 // CLI Usage
 export interface CliUsageWindow {
   label: string;           // "5-hour", "7-day", "Primary", "2.5 Pro", etc.
-  utilization: number;     // 0.0 â€“ 1.0
+  utilization: number;     // 0.0 ??1.0
   resetsAt: string | null; // ISO 8601
 }
 
@@ -1210,7 +1210,7 @@ export async function getApiProviderPresets(): Promise<Record<string, ApiProvide
   return j.presets;
 }
 
-// â”€â”€ Task Reports â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ?€?€ Task Reports ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 export interface TaskReportSummary {
   id: string;
   title: string;
@@ -1327,7 +1327,7 @@ export interface TaskReportDetail {
   team_reports?: TaskReportTeamSection[];
 }
 
-// â”€â”€ Active Agents â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ?€?€ Active Agents ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 export interface ActiveAgentInfo {
   id: string;
   name: string;

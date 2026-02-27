@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.9-blue" alt="Version" />
+  <img src="https://img.shields.io/badge/version-1.2.3-blue" alt="Releases" />
+  <a href="https://github.com/GreenSheep01201/claw-empire/actions/workflows/ci.yml"><img src="https://github.com/GreenSheep01201/claw-empire/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-brightgreen" alt="Node.js 22+" />
   <img src="https://img.shields.io/badge/license-Apache%202.0-orange" alt="License" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey" alt="Platform" />
@@ -20,8 +21,9 @@
 <p align="center">
   <a href="#クイックスタート">クイックスタート</a> &middot;
   <a href="#ai-installation-guide">AIインストール</a> &middot;
-  <a href="docs/releases/v1.1.9.md">リリースノート</a> &middot;
+  <a href="docs/releases/v1.2.3.md">リリースノート</a> &middot;
   <a href="#openclaw-integration">OpenClaw連携</a> &middot;
+  <a href="#direct-messenger-without-openclaw">直接メッセンジャー</a> &middot;
   <a href="#dollar-command-logic">$ コマンド</a> &middot;
   <a href="#機能一覧">機能一覧</a> &middot;
   <a href="#スクリーンショット">スクリーンショット</a> &middot;
@@ -66,38 +68,21 @@ Claw-Empireは **CLI**、**OAuth**、**直接APIキー** で接続されたAIコ
 
 ---
 
-## 最新リリース (v1.1.9)
+## 最新リリース (v1.2.3)
 
-- **サブエージェント状態同期を強化** — 未知/順不同の `agent_status` は直接追加せず canonical live sync を起動するように変更し、Codex thread マッピングには TTL + 件数上限のクリーンアップを追加して古いバインディング蓄積を防止しました。
-- **Codex スレッドバインディングの完了時即時クリーンアップ** — サブエージェントが `done` になった時点で関連 thread バインディングを即時削除し、遅延到着したストリーム断片で stale 項目が誤って完了扱いになることを防ぎます。
-- **委任 Pause/Resume のレビューゲート Hotfix** — 委任実行を pause した際、graceful interrupt の終了コードで連動サブタスクが `blocked` 確定されないよう修正しました。
-- **再開後の委任サブタスク自動整合** — 委任実行完了時に連動サブタスクを自動整合（成功=`done` / 実失敗=`blocked`）し、未完了サブタスクが無ければ親レビュー完了を自動再試行します。
-- **stale blocked 委任の自動回復** — レビュー完了判定で delegated task がすでに `review`/`done` の場合、残存していた `blocked` 委任サブタスクを自動回復し、「チームリーダー会議が始まらない」ループを防止します。
-- **Decision Inbox ラウンドSKIPルーティング修正** — `review_round_pick -> skip_to_next_round` 経路で使う `scheduleNextReviewRound` のランタイム配線を修正し、返信エラーやプロジェクト意思決定モード（チームリーダー会議）への誤分岐を解消しました。スケジューリング失敗時は会議状態を `revision_requested` に戻すロールバックガードも追加しています。
+- **統合メッセンジャーチャネル + ネイティブアダプター** - 内蔵チャネル（`telegram`, `whatsapp`, `discord`, `googlechat`, `slack`, `signal`, `imessage`）を標準化し、チャネル別送信処理を統一しました。
+- **チャットセッション設定 UX を再設計** - 単一の「チャット追加」モーダルで作成/編集/削除を処理し、確定時に即時保存。セッションごとの Agent アバター/名前マッピングを表示します。
+- **チャネル分離レポート/会議リレー** - タスク単位ルート固定で `report`/`chat`/`status_update` を起点チャネル/ターゲットのみに中継します。
+- **メッセンジャー上の意思決定返信フロー** - 意思決定リクエストをマップ済みチャネルへ配信し、`1` や `1,3` の数値返信をそのまま反映します。
+- **意思決定の重複送信防止 + 表示整形** - 重複通知防止ガードを追加し、メッセンジャーで読みやすい圧縮フォーマットに整理しました。
+- **完了レポート可読性パッチ** - 長文完了レポートを「主要結果/進捗要約」中心に自動要約し、先頭をキャラクターのアイデンティティ文で送信します。
+- **プロジェクトバインディング + 安全性強化** - タスク昇格前に既存/新規プロジェクト選択を必須化し、`PROJECT_PATH_ALLOWED_ROOTS` によるパス生成制限を適用しました。
+- **直接チャットの安定化** - 重複文正規化とセッション/ルート解決ロジックを強化しました。
 
-- 詳細: [`docs/releases/v1.1.9.md`](docs/releases/v1.1.9.md)
+- 詳細: [`docs/releases/v1.2.3.md`](docs/releases/v1.2.3.md)
+- APIドキュメント: [`docs/api.md`](docs/api.md), [`docs/openapi.json`](docs/openapi.json)
+- セキュリティポリシー: [`SECURITY.md`](SECURITY.md)
 
----
-
-## Decision Inbox 追加更新 (2026-02-22)
-
-- **代表意思決定ゲート（ラウンド進行）** — レビューラウンドは Decision Inbox で代表が明示的に意思決定した場合にのみ次ラウンドへ進み、決定前は待機状態を維持します。
-- **プロジェクトレビュー開始ラベル整理** — 代表選択が不要な単一アクティブ項目では、元の依頼文ではなく `チームリーダー会議を進行` を一貫表示します。
-- **プロジェクト意思決定の集約ローディングゲート** — プロジェクトのアクティブ項目がすべて Review に到達すると、先に `企画リードが意見を集約中...` を表示し、集約完了まで選択肢を非表示にします。
-- **レビューラウンド1 + 2 の意思決定ゲート化** — 両ラウンドとも `revision_requested` 時点で Decision Inbox に待機し、CEO決定前の自動ラウンド遷移を停止します。
-- **レビュー意思決定のチェリーピック複数選択** — 各レビュー意思決定カードで、チームリーダー意見を複数選択して一括補完を実行できます。
-- **追加意見の同時反映** — 選択項目に加えて追加意見を直接入力し、同じ補完ラウンドで同時に反映できます。
-- **次ラウンドへ SKIP** — ラウンド1 -> 2、ラウンド2 -> 3 へ `次ラウンドへスキップ` で進行でき、重複した新規タスク分岐を防ぎます。
-- **集約サマリーの可読性 + 選択肢ガイド強化** — 企画リード集約サマリーの改行整形を改善し、単一項目ケースでは現在選択可能な項目をサマリー本文に明示します。
-- **プロジェクト意思決定の SQL 履歴化** — 企画リード集約/代表選択/追加要請/会議開始イベントを SQL に記録し、プロジェクト管理の `代表選択事項` で追跡できます。
-- **企画リードのキャラクターアイコン一貫性** — 初回ロード/ライブ同期でも企画リードメタデータを保持するよう修正し、キャラクターアイコンと絵文字が切り替わる表示揺れを解消しました。
-- **レポートポップアップを1回表示に統一** — 完了直後の即時ポップアップは抑止し、企画リードのLLM最終統合レポート生成後に1回だけ表示するよう変更しました。
-- **タスク非表示状態の移行（localStorage → SQLite）** — タスクの非表示/再表示状態をブラウザの localStorage ではなく DB の `hidden` カラムに保存するよう変更し、サーバー再起動時に非表示 ID が消去されるバグを修正しました。`PATCH /api/tasks/:id` に hidden フィールドサポートを追加し、`POST /api/tasks/bulk-hide` で一括操作に対応しました。
-- **レポート履歴のページネーション** — レポート履歴モーダルに全体リスト5件単位のページネーション（フッターの前へ/次へ）を追加しました。各ページ内ではプロジェクトグループ別サブページネーション（グループあたり3件）も維持されます。
-
-- 追加ノート: [`docs/releases/v1.1.6.md`](docs/releases/v1.1.6.md)
-
----
 
 ## スクリーンショット
 
@@ -147,7 +132,7 @@ Claw-Empireは **CLI**、**OAuth**、**直接APIキー** で接続されたAIコ
 <tr>
 <td width="50%">
 
-**メッセンジャー連携** — Telegram、Discord、Slackから `$` CEOディレクティブを送信し、リアルタイムのタスク更新を受信（OpenClaw経由）
+**メッセンジャー連携** — Telegram、WhatsApp、Discord、Google Chat、Slack、Signal、iMessage セッションを設定して `$` CEOディレクティブを送信
 
 <img src="Sample_Img/telegram.png" alt="Messenger Integration" width="100%" />
 </td>
@@ -191,42 +176,46 @@ Claw-Empireは **CLI**、**OAuth**、**直接APIキー** で接続されたAIコ
 
 ## 機能一覧
 
-| 機能 | 説明 |
-|------|------|
-| **ピクセルアートオフィス** | 6つの部署でエージェントが歩き回り、作業し、会議に参加するアニメーション付きオフィスビュー |
-| **カンバンタスクボード** | 受信箱、計画中、協議中、進行中、レビュー中、完了 — ドラッグ＆ドロップ対応の完全なタスクライフサイクル管理 |
+| 機能                            | 説明                                                                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ピクセルアートオフィス**      | 6つの部署でエージェントが歩き回り、作業し、会議に参加するアニメーション付きオフィスビュー                                                    |
+| **カンバンタスクボード**        | 受信箱、計画中、協議中、進行中、レビュー中、完了 — ドラッグ＆ドロップ対応の完全なタスクライフサイクル管理                                    |
 | **CEOチャット＆ディレクティブ** | チームリーダーへの直接コミュニケーション；`$` ディレクティブで会議選択と作業パス/コンテキスト（`project_path`、`project_context`）を指定可能 |
-| **マルチプロバイダー対応** | Claude Code、Codex CLI、Gemini CLI、OpenCode、Antigravity — すべて一つのダッシュボードから管理 |
-| **外部APIプロバイダー** | 設定 > APIタブからエージェントを外部LLM API（OpenAI、Anthropic、Google、Ollama、OpenRouter、Together、Groq、Cerebras、カスタム）に接続 |
-| **OAuth連携** | ローカルSQLiteへのAES暗号化トークンストレージによるGitHub・Google OAuth |
-| **リアルタイムWebSocket** | ライブステータス更新、アクティビティフィード、エージェント状態のリアルタイム同期 |
-| **アクティブエージェント制御** | 作業中エージェントのプロセス/活動/アイドル情報を可視化し、スタックしたタスクを強制停止 |
-| **タスクレポートシステム** | 完了ポップアップ、レポート履歴、チーム別詳細、企画リード統合アーカイブ |
-| **エージェントランキング＆XP** | タスク完了でXPを獲得するエージェント；上位パフォーマーを追跡するランキングボード |
-| **スキルライブラリ** | Frontend、Backend、Design、AI、DevOps、Securityなど600以上のカテゴリ別スキル |
-| **ミーティングシステム** | 予定・臨時ミーティング対応；AIによる議事録自動生成と複数ラウンドレビュー機能 |
-| **Git Worktree分離** | 各エージェントは独立したgitブランチで作業し、CEO承認後にのみマージ |
-| **多言語UI** | 英語、韓国語、日本語、中国語 — 自動検出または手動設定 |
-| **メッセンジャー連携** | Telegram、Discord、Slack等 — OpenClawゲートウェイ経由で `$` CEOディレクティブ送信＆タスク更新受信 |
-| **PowerPointエクスポート** | 議事録やレポートからプレゼンテーションスライドを自動生成 |
-| **通信QAスクリプト** | `test:comm:*` スクリプトでCLI/OAuth/API疎通を再試行・証跡ログ付きで検証 |
-| **インアプリ更新通知** | GitHub 最新リリースを確認し、新バージョンがある場合にOS別 `git pull` 手順とリリースノートリンクを上部バナー表示 |
-| **部署管理** | 企画、開発、デザイン、QA/QC、DevSecOps、オペレーション |
+| **マルチプロバイダー対応**      | Claude Code、Codex CLI、Gemini CLI、OpenCode、Antigravity — すべて一つのダッシュボードから管理                                               |
+| **外部APIプロバイダー**         | 設定 > APIタブからエージェントを外部LLM API（OpenAI、Anthropic、Google、Ollama、OpenRouter、Together、Groq、Cerebras、カスタム）に接続       |
+| **OAuth連携**                   | ローカルSQLiteへのAES暗号化トークンストレージによるGitHub・Google OAuth                                                                      |
+| **リアルタイムWebSocket**       | ライブステータス更新、アクティビティフィード、エージェント状態のリアルタイム同期                                                             |
+| **アクティブエージェント制御**  | 作業中エージェントのプロセス/活動/アイドル情報を可視化し、スタックしたタスクを強制停止                                                       |
+| **タスクレポートシステム**      | 完了ポップアップ、レポート履歴、チーム別詳細、企画リード統合アーカイブ                                                                       |
+| **社員管理**                    | 社員の採用・編集・削除、多言語名、部署・役職・プロバイダー選択および性格設定に対応                                                           |
+| **エージェントランキング＆XP**  | タスク完了でXPを獲得するエージェント；上位パフォーマーを追跡するランキングボード                                                             |
+| **スキルライブラリ**            | Frontend、Backend、Design、AI、DevOps、Securityなど600以上のカテゴリ別スキル、カスタムスキルアップロード対応                                 |
+| **ミーティングシステム**        | 予定・臨時ミーティング対応；AIによる議事録自動生成と複数ラウンドレビュー機能                                                                 |
+| **Git Worktree分離**            | 各エージェントは独立したgitブランチで作業し、CEO承認後にのみマージ                                                                           |
+| **多言語UI**                    | 英語、韓国語、日本語、中国語 — 自動検出または手動設定                                                                                        |
+| **メッセンジャー連携**          | Telegram、Discord、Slack等 — 内蔵の直接チャネルセッション経由で `$` CEOディレクティブ送信＆更新受信（OpenClawは任意）                     |
+| **PowerPointエクスポート**      | 議事録やレポートからプレゼンテーションスライドを自動生成                                                                                     |
+| **通信QAスクリプト**            | `test:comm:*` スクリプトでCLI/OAuth/API疎通を再試行・証跡ログ付きで検証                                                                      |
+| **インアプリ更新通知**          | GitHub 最新リリースを確認し、新バージョンがある場合にOS別 `git pull` 手順とリリースノートリンクを上部バナー表示                              |
+| **部署管理**                    | 企画、開発、デザイン、QA/QC、DevSecOps、オペレーション — 専用管理タブで矢印/ドラッグ＆ドロップ並び順編集が可能                               |
+| **社員手動割り当て**            | プロジェクトに特定社員を指定すると、会議やタスク委任で指定社員のみを対象に運用                                                               |
+| **スプライト登録安全装置**      | 重複スプライト番号ファイルの上書きを `409 sprite_number_exists` レスポンスで防止                                                             |
+| **カスタムスキルアップロード**  | UIから `.md` スキルファイルをアップロードしてCLI代表にカスタムスキルを学習させる。黒板教室アニメーションと管理画面付き                       |
 
 ---
 
 ## 技術スタック
 
-| レイヤー | 技術 |
-|---------|------|
-| **フロントエンド** | React 19 + Vite 7 + Tailwind CSS 4 + TypeScript 5.9 |
-| **ピクセルアートエンジン** | PixiJS 8 |
-| **バックエンド** | Express 5 + SQLite（設定不要の組み込みDB） |
-| **リアルタイム通信** | WebSocket (ws) |
-| **バリデーション** | Zod 4 |
-| **アイコン** | Lucide React |
-| **ルーティング** | React Router 7 |
-| **エクスポート** | PptxGenJS（PowerPoint生成） |
+| レイヤー                   | 技術                                                |
+| -------------------------- | --------------------------------------------------- |
+| **フロントエンド**         | React 19 + Vite 7 + Tailwind CSS 4 + TypeScript 5.9 |
+| **ピクセルアートエンジン** | PixiJS 8                                            |
+| **バックエンド**           | Express 5 + SQLite（設定不要の組み込みDB）          |
+| **リアルタイム通信**       | WebSocket (ws)                                      |
+| **バリデーション**         | Zod 4                                               |
+| **アイコン**               | Lucide React                                        |
+| **ルーティング**           | React Router 7                                      |
+| **エクスポート**           | PptxGenJS（PowerPoint生成）                         |
 
 <a id="ai-installation-guide">
 ## AIインストールガイド
@@ -306,15 +295,15 @@ curl -s http://127.0.0.1:8790/healthz
 
 期待値: `{"ok":true,...}`
 
-`.env` の `OPENCLAW_CONFIG` は絶対パスを推奨します（ドキュメントでは引用符なし推奨）。`v1.0.5` では引用符と先頭 `~` もランタイムで正規化されます。
+メッセンジャーチャネルは設定 UI で登録され、SQLite（`settings.messengerChannels`）に保存されます。.env ベースのメッセンジャートークン/チャネル変数は現在使用しません。
 
-### ステップ4: OpenClawゲートウェイ + inbox（任意）検証
+### ステップ4: メッセンジャー + inbox（任意）検証
 
 ```bash
-curl -s http://127.0.0.1:8790/api/gateway/targets
+curl -s http://127.0.0.1:8790/api/messenger/sessions
 ```
 
-`OPENCLAW_CONFIG` が有効なら、利用可能なメッセンジャーセッションが返ります。
+設定に保存されたメッセンジャーセッション一覧が返ります。
 
 ```bash
 curl -X POST http://127.0.0.1:8790/api/inbox \
@@ -324,9 +313,34 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 ```
 
 期待値:
+
 - サーバーに `INBOX_WEBHOOK_SECRET` が設定され、`x-inbox-secret` が一致する場合は `200`
 - ヘッダー欠落/不一致の場合は `401`
 - サーバー側 `INBOX_WEBHOOK_SECRET` 未設定の場合は `503`
+
+<a id="direct-messenger-without-openclaw"></a>
+### ステップ5: OpenClawなしでメッセンジャーを直接接続
+
+OpenClawを使わなくても、Claw-Empire単体でメッセンジャーチャネルを直接運用できます。
+
+1. `Settings > チャネルメッセージ` を開きます。
+2. `新しいチャットを追加` をクリックします。
+3. メッセンジャーを選択します（`telegram`, `whatsapp`, `discord`, `googlechat`, `slack`, `signal`, `imessage`）。
+4. セッション情報を入力します。
+   - `名前`（セッションラベル）
+   - メッセンジャートークン/認証情報
+   - `Channel/Chat ID`（送信先）
+   - 会話させる `Agent` マッピング
+5. `確認` で即時保存されます（別の全体保存は不要）。
+6. セッションを有効化してテストします。
+   - 通常メッセージ -> 担当Agentとの直接会話
+   - `$ ...` -> ディレクティブフロー
+
+補足:
+- メッセンジャーセッションは SQLite（`settings.messengerChannels`）に保存されます。
+- メッセンジャートークンは保存時に AES-256-GCM で暗号化され、`OAUTH_ENCRYPTION_SECRET`（未設定時は `SESSION_SECRET`）を使用します。復号は送受信の実行時のみ行われます。
+- `.env` のメッセンジャー変数（`TELEGRAM_BOT_TOKEN`, `DISCORD_BOT_TOKEN`, `SLACK_BOT_TOKEN` など）は使用しません。
+- `/api/inbox` + `INBOX_WEBHOOK_SECRET` は webhook/inbox 連携（OpenClawブリッジ含む）でのみ必要です。
 
 ---
 
@@ -334,24 +348,24 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 
 ### 前提条件
 
-| ツール | バージョン | インストール |
-|--------|-----------|-------------|
-| **Node.js** | >= 22 | [nodejs.org](https://nodejs.org/) |
-| **pnpm** | 最新版 | `corepack enable`（Node.js組み込み） |
-| **Git** | 任意 | [git-scm.com](https://git-scm.com/) |
+| ツール      | バージョン | インストール                         |
+| ----------- | ---------- | ------------------------------------ |
+| **Node.js** | >= 22      | [nodejs.org](https://nodejs.org/)    |
+| **pnpm**    | 最新版     | `corepack enable`（Node.js組み込み） |
+| **Git**     | 任意       | [git-scm.com](https://git-scm.com/)  |
 
 ### ワンクリックセットアップ（推奨）
 
-| プラットフォーム | コマンド |
-|------------------|----------|
-| **macOS / Linux** | `git clone https://github.com/GreenSheep01201/claw-empire.git && cd claw-empire && bash install.sh` |
+| プラットフォーム         | コマンド                                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **macOS / Linux**        | `git clone https://github.com/GreenSheep01201/claw-empire.git && cd claw-empire && bash install.sh`                                    |
 | **Windows (PowerShell)** | `git clone https://github.com/GreenSheep01201/claw-empire.git; cd claw-empire; powershell -ExecutionPolicy Bypass -File .\install.ps1` |
 
 既にクローン済みの場合:
 
-| プラットフォーム | コマンド |
-|------------------|----------|
-| **macOS / Linux** | `git submodule update --init --recursive && bash scripts/openclaw-setup.sh` |
+| プラットフォーム         | コマンド                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| **macOS / Linux**        | `git submodule update --init --recursive && bash scripts/openclaw-setup.sh`                                      |
 | **Windows (PowerShell)** | `git submodule update --init --recursive; powershell -ExecutionPolicy Bypass -File .\scripts\openclaw-setup.ps1` |
 
 ### OpenClaw `.env` 必須設定（`/api/inbox` 利用時）
@@ -366,6 +380,7 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 既存クローンで `git pull` のみ実施した場合も、`pnpm dev*` / `pnpm start*` 初回実行時に必要条件で1回自動補正し、以後の再実行防止として `CLAW_MIGRATION_V1_0_5_DONE=1` を保存します。
 
 `/api/inbox` はサーバー側 `INBOX_WEBHOOK_SECRET` と `x-inbox-secret` ヘッダーの完全一致が必要です。
+
 - ヘッダー欠落/不一致 -> `401`
 - サーバー設定欠落（`INBOX_WEBHOOK_SECRET`） -> `503`
 
@@ -455,7 +470,8 @@ pnpm setup -- --port 8790
 ```
 
 <a id="openclaw-integration"></a>
-### OpenClaw連携セットアップ（Telegram/Discord/Slack）
+
+### OpenClaw連携セットアップ（Telegram/WhatsApp/Discord/Google Chat/Slack/Signal/iMessage）
 
 `install.sh` / `install.ps1`（または `scripts/openclaw-setup.*`）は、可能な場合に `OPENCLAW_CONFIG` を自動検出して `.env` に設定します。
 
@@ -464,10 +480,10 @@ pnpm setup -- --port 8790
 
 デフォルトパス:
 
-| OS | パス |
-|----|------|
-| **macOS / Linux** | `~/.openclaw/openclaw.json` |
-| **Windows** | `%USERPROFILE%\.openclaw\openclaw.json` |
+| OS                | パス                                    |
+| ----------------- | --------------------------------------- |
+| **macOS / Linux** | `~/.openclaw/openclaw.json`             |
+| **Windows**       | `%USERPROFILE%\.openclaw\openclaw.json` |
 
 手動実行:
 
@@ -488,6 +504,7 @@ curl -s http://127.0.0.1:8790/api/gateway/targets
 ```
 
 <a id="dollar-command-logic"></a>
+
 ### `$` コマンドによるOpenClawチャット依頼ロジック
 
 チャットメッセージが `$` で始まる場合、Claw-EmpireはCEOディレクティブとして扱います。
@@ -521,10 +538,10 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 
 ブラウザで開く：
 
-| URL | 説明 |
-|-----|------|
-| `http://127.0.0.1:8800` | フロントエンド（Vite開発サーバー） |
-| `http://127.0.0.1:8790/healthz` | APIヘルスチェック |
+| URL                             | 説明                               |
+| ------------------------------- | ---------------------------------- |
+| `http://127.0.0.1:8800`         | フロントエンド（Vite開発サーバー） |
+| `http://127.0.0.1:8790/healthz` | APIヘルスチェック                  |
 
 ---
 
@@ -532,26 +549,28 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 
 `.env.example` を `.env` にコピーしてください。すべてのシークレットはローカルに保管されます — `.env` はコミットしないでください。
 
-| 変数 | 必須 | 説明 |
-|------|------|------|
-| `OAUTH_ENCRYPTION_SECRET` | **必須** | SQLite内のOAuthトークンを暗号化 |
-| `PORT` | 任意 | サーバーポート（デフォルト: `8790`） |
-| `HOST` | 任意 | バインドアドレス（デフォルト: `127.0.0.1`） |
-| `API_AUTH_TOKEN` | 推奨 | ループバック以外のAPI/WebSocketアクセス向けBearerトークン |
-| `INBOX_WEBHOOK_SECRET` | **`/api/inbox` 利用時必須** | `x-inbox-secret` ヘッダーと一致させる共有シークレット |
-| `OPENCLAW_CONFIG` | OpenClaw利用時推奨 | ゲートウェイターゲット検出/チャット連携で使う `openclaw.json` の絶対パス |
-| `DB_PATH` | 任意 | SQLiteデータベースパス（デフォルト: `./claw-empire.sqlite`） |
-| `LOGS_DIR` | 任意 | ログディレクトリ（デフォルト: `./logs`） |
-| `OAUTH_GITHUB_CLIENT_ID` | 任意 | GitHub OAuth Appクライアント ID |
-| `OAUTH_GITHUB_CLIENT_SECRET` | 任意 | GitHub OAuth Appクライアントシークレット |
-| `OAUTH_GOOGLE_CLIENT_ID` | 任意 | Google OAuthクライアントID |
-| `OAUTH_GOOGLE_CLIENT_SECRET` | 任意 | Google OAuthクライアントシークレット |
-| `OPENAI_API_KEY` | 任意 | OpenAI APIキー（Codex用） |
-| `UPDATE_CHECK_ENABLED` | 任意 | インアプリ更新確認バナーを有効化（デフォルト `1`、`0` で無効） |
-| `UPDATE_CHECK_REPO` | 任意 | 更新確認に使う GitHub リポジトリスラッグ（デフォルト: `GreenSheep01201/claw-empire`） |
-| `UPDATE_CHECK_TTL_MS` | 任意 | 更新確認キャッシュ TTL（ミリ秒、デフォルト: `1800000`） |
-| `UPDATE_CHECK_TIMEOUT_MS` | 任意 | GitHub リクエストタイムアウト（ミリ秒、デフォルト: `4000`） |
-| `AUTO_UPDATE_ENABLED` | 任意 | `settings.autoUpdateEnabled` が未設定時に使う自動更新の既定値（デフォルト `0`） |
+| 変数                         | 必須                        | 説明                                                                                  |
+| ---------------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| `OAUTH_ENCRYPTION_SECRET`    | **必須**                    | SQLite内のOAuthトークンとメッセンジャーチャネルトークンをAES-256-GCMで暗号化         |
+| `SESSION_SECRET`             | フォールバック              | `OAUTH_ENCRYPTION_SECRET` 未設定時のみ使うレガシーフォールバックキー                  |
+| `PORT`                       | 任意                        | サーバーポート（デフォルト: `8790`）                                                  |
+| `HOST`                       | 任意                        | バインドアドレス（デフォルト: `127.0.0.1`）                                           |
+| `API_AUTH_TOKEN`             | 推奨                        | ループバック以外のAPI/WebSocketアクセス向けBearerトークン                             |
+| `INBOX_WEBHOOK_SECRET`       | **`/api/inbox` 利用時必須** | `x-inbox-secret` ヘッダーと一致させる共有シークレット                                 |
+| `OPENCLAW_CONFIG`            | OpenClaw利用時推奨          | ゲートウェイターゲット検出/チャット連携で使う `openclaw.json` の絶対パス              |
+| `DB_PATH`                    | 任意                        | SQLiteデータベースパス（デフォルト: `./claw-empire.sqlite`）                          |
+| `LOGS_DIR`                   | 任意                        | ログディレクトリ（デフォルト: `./logs`）                                              |
+| `OAUTH_GITHUB_CLIENT_ID`     | 任意                        | GitHub OAuth Appクライアント ID                                                       |
+| `OAUTH_GITHUB_CLIENT_SECRET` | 任意                        | GitHub OAuth Appクライアントシークレット                                              |
+| `OAUTH_GOOGLE_CLIENT_ID`     | 任意                        | Google OAuthクライアントID                                                            |
+| `OAUTH_GOOGLE_CLIENT_SECRET` | 任意                        | Google OAuthクライアントシークレット                                                  |
+| `OPENAI_API_KEY`             | 任意                        | OpenAI APIキー（Codex用）                                                             |
+| `REVIEW_MEETING_ONESHOT_TIMEOUT_MS` | 任意                 | 会議 one-shot タイムアウト（ミリ秒）。既定値 `65000`、後方互換として `600` 以下は秒として解釈 |
+| `UPDATE_CHECK_ENABLED`       | 任意                        | インアプリ更新確認バナーを有効化（デフォルト `1`、`0` で無効）                        |
+| `UPDATE_CHECK_REPO`          | 任意                        | 更新確認に使う GitHub リポジトリスラッグ（デフォルト: `GreenSheep01201/claw-empire`） |
+| `UPDATE_CHECK_TTL_MS`        | 任意                        | 更新確認キャッシュ TTL（ミリ秒、デフォルト: `1800000`）                               |
+| `UPDATE_CHECK_TIMEOUT_MS`    | 任意                        | GitHub リクエストタイムアウト（ミリ秒、デフォルト: `4000`）                           |
+| `AUTO_UPDATE_ENABLED`        | 任意                        | `settings.autoUpdateEnabled` が未設定時に使う自動更新の既定値（デフォルト `0`）       |
 
 `API_AUTH_TOKEN` を有効化した場合、リモートブラウザクライアントは実行時にトークンを入力します。トークンは `sessionStorage` のみに保存され、Viteビルド成果物には埋め込まれません。
 `OPENCLAW_CONFIG` は絶対パス推奨で、`v1.0.5` では引用符/先頭 `~` も自動正規化されます。
@@ -569,10 +588,30 @@ pnpm dev                # 0.0.0.0にバインド
 
 # プロダクションビルド
 pnpm build              # TypeScriptチェック + Viteビルド
-pnpm start              # ビルド済みサーバーを起動
+pnpm start              # API/バックエンドサーバーを起動（本番モードでは dist を配信）
 
 # ヘルスチェック
 curl -fsS http://127.0.0.1:8790/healthz
+```
+
+### CI検証（現在のPRパイプライン）
+
+すべての Pull Request で `.github/workflows/ci.yml` は次の順に実行されます。
+
+1. ワークフローファイルの hidden/bidi Unicode ガード
+2. `pnpm install --frozen-lockfile`
+3. `pnpm run format:check`
+4. `pnpm run lint`
+5. `pnpm exec playwright install --with-deps`
+6. `pnpm run test:ci`（`test:web --coverage` + `test:api --coverage` + `test:e2e`）
+
+PR 前のローカル推奨チェック:
+
+```bash
+pnpm run format:check
+pnpm run lint
+pnpm run build
+pnpm run test:ci
 ```
 
 ### 通信QAチェック（v1.1.6）
@@ -621,6 +660,7 @@ GitHub により新しいリリースが公開されると、Claw-Empire は UI 
 ---
 
 <a id="cliプロバイダーの設定"></a>
+
 ## プロバイダー設定（CLI / OAuth / API）
 
 Claw-Empireは次の3種類のプロバイダー接続に対応しています：
@@ -631,12 +671,12 @@ Claw-Empireは次の3種類のプロバイダー接続に対応しています�
 
 CLIモードを利用する場合は、少なくとも一つをインストールしてください：
 
-| プロバイダー | インストール | 認証 |
-|-------------|------------|------|
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | `npm i -g @anthropic-ai/claude-code` | `claude`（プロンプトに従う） |
-| [Codex CLI](https://github.com/openai/codex) | `npm i -g @openai/codex` | `.env`に`OPENAI_API_KEY`を設定 |
-| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `npm i -g @google/gemini-cli` | 設定パネルからOAuth認証 |
-| [OpenCode](https://github.com/opencode-ai/opencode) | `npm i -g opencode` | プロバイダー固有の設定 |
+| プロバイダー                                                  | インストール                         | 認証                           |
+| ------------------------------------------------------------- | ------------------------------------ | ------------------------------ |
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | `npm i -g @anthropic-ai/claude-code` | `claude`（プロンプトに従う）   |
+| [Codex CLI](https://github.com/openai/codex)                  | `npm i -g @openai/codex`             | `.env`に`OPENAI_API_KEY`を設定 |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli)     | `npm i -g @google/gemini-cli`        | 設定パネルからOAuth認証        |
+| [OpenCode](https://github.com/opencode-ai/opencode)           | `npm i -g opencode`                  | プロバイダー固有の設定         |
 
 アプリ内の **Settings > CLI Tools** パネルでプロバイダーとモデルを設定してください。
 
@@ -649,32 +689,43 @@ CLIモードを利用する場合は、少なくとも一つをインストー�
 
 ```
 claw-empire/
+├── .github/
+│   └── workflows/
+│       └── ci.yml             # PR CI（Unicodeガード、format、lint、test）
 ├── server/
-│   └── index.ts              # Express 5 + SQLite + WebSocketバックエンド
+│   ├── index.ts              # バックエンドエントリポイント
+│   ├── server-main.ts        # ランタイム配線/ブートストラップ
+│   ├── modules/              # routes/workflow/bootstrap lifecycle
+│   ├── test/                 # バックエンドテスト設定/ヘルパー
+│   └── vitest.config.ts      # バックエンド単体テスト設定
 ├── src/
-│   ├── App.tsx                # ルーティング付きメインReactアプリ
-│   ├── api.ts                 # フロントエンドAPIクライアント
-│   ├── i18n.ts                # 多言語サポート（en/ko/ja/zh）
-│   ├── components/
-│   │   ├── OfficeView.tsx     # PixiJSエージェント付きピクセルアートオフィス
-│   │   ├── Dashboard.tsx      # KPIメトリクスとチャート
-│   │   ├── TaskBoard.tsx      # カンバン形式のタスク管理
-│   │   ├── ChatPanel.tsx      # CEO-エージェント間コミュニケーション
-│   │   ├── SettingsPanel.tsx  # 会社・プロバイダー設定
-│   │   ├── SkillsLibrary.tsx  # エージェントスキル管理
-│   │   └── TerminalPanel.tsx  # リアルタイム実行出力ビューアー
-│   ├── hooks/                 # usePolling, useWebSocket
-│   └── types/                 # TypeScript型定義
-├── public/sprites/            # 12種類のピクセルアートエージェントスプライト
+│   ├── app/                  # アプリシェル、レイアウト、状態オーケストレーション
+│   ├── api/                  # フロントエンド API モジュール
+│   ├── components/           # UI（office/taskboard/chat/settings）
+│   ├── hooks/                # polling/websocket フック
+│   ├── test/                 # フロントエンドテスト設定
+│   ├── types/                # フロントエンド型定義
+│   ├── App.tsx
+│   ├── api.ts
+│   └── i18n.ts
+├── tests/
+│   └── e2e/                  # Playwright E2E シナリオ
+├── public/sprites/           # ピクセルアートエージェントスプライト
 ├── scripts/
-│   ├── openclaw-setup.sh      # ワンクリックセットアップ（macOS/Linux）
-│   ├── openclaw-setup.ps1     # ワンクリックセットアップ（Windows PowerShell）
-│   ├── preflight-public.sh    # リリース前セキュリティチェック
+│   ├── setup.mjs             # 環境/ブートストラップ設定
+│   ├── auto-apply-v1.0.5.mjs # 起動時マイグレーション補助
+│   ├── openclaw-setup.sh     # ワンクリックセットアップ（macOS/Linux）
+│   ├── openclaw-setup.ps1    # ワンクリックセットアップ（Windows PowerShell）
+│   ├── prepare-e2e-runtime.mjs
+│   ├── preflight-public.sh   # リリース前セキュリティチェック
 │   └── generate-architecture-report.mjs
-├── install.sh                 # scripts/openclaw-setup.sh のラッパー
-├── install.ps1                # scripts/openclaw-setup.ps1 のラッパー
-├── docs/                      # 設計・アーキテクチャドキュメント
-├── .env.example               # 環境変数テンプレート
+├── install.sh                # scripts/openclaw-setup.sh のラッパー
+├── install.ps1               # scripts/openclaw-setup.ps1 のラッパー
+├── docs/                     # 設計・アーキテクチャドキュメント
+├── AGENTS.md                 # ローカルエージェント/オーケストレーション規則
+├── CONTRIBUTING.md           # ブランチ/PR/レビュー方針
+├── eslint.config.mjs         # Flat ESLint 設定
+├── .env.example              # 環境変数テンプレート
 └── package.json
 ```
 
@@ -685,12 +736,17 @@ claw-empire/
 Claw-Empireはセキュリティを重視した設計になっています：
 
 - **ローカルファーストアーキテクチャ** — すべてのデータをSQLiteにローカル保存；外部クラウドサービス不要
-- **OAuthトークンの暗号化** — ユーザーのOAuthトークンは**サーバー側のSQLiteにのみ保存**され、`OAUTH_ENCRYPTION_SECRET`を使用してAES-256-GCMで暗号化されます。ブラウザにリフレッシュトークンが渡ることはありません
+- **OAuth + メッセンジャートークンの暗号化** — ユーザーのOAuthトークンとメッセンジャーチャネルトークンは**サーバー側のSQLiteにのみ保存**され、AES-256-GCM + `OAUTH_ENCRYPTION_SECRET`（`SESSION_SECRET` フォールバック）で暗号化されます。ブラウザにリフレッシュトークンが渡ることはありません
 - **ビルトインOAuth Client ID** — ソースコードに埋め込まれたGitHub・Google OAuth client ID/secretは**公開OAuthアプリ認証情報**であり、ユーザーシークレットではありません。[Googleのドキュメント](https://developers.google.com/identity/protocols/oauth2/native-app)によると、インストール型/デスクトップアプリのclient secretは「シークレットとして扱われない」とされています。これはオープンソースアプリ（VS Code、Thunderbird、GitHub CLI等）の標準的な慣行です。これらの認証情報はアプリ自体を識別するだけであり、個人トークンは常に別途暗号化されます
 - **ソースコードに個人認証情報なし** — すべてのユーザー固有トークン（GitHub、Google OAuth）はローカルSQLiteに暗号化して保存され、ソースコードには含まれません
 - **リポジトリにシークレットを含まない** — 包括的な `.gitignore` が `.env`、`*.pem`、`*.key`、`credentials.json` などをブロック
 - **プリフライトセキュリティチェック** — 公開リリース前に `pnpm run preflight:public` を実行し、ワーキングツリーとgit履歴の両方で漏洩したシークレットをスキャン
 - **デフォルトでローカルホスト** — 開発サーバーは `127.0.0.1` にバインドされ、ネットワークに公開されない
+
+## APIドキュメント & セキュリティ要約
+
+- **APIドキュメント** — エンドポイント概要/利用方法は [`docs/api.md`](docs/api.md)、スキーマ/ツール連携は [`docs/openapi.json`](docs/openapi.json) を参照してください。
+- **セキュリティポリシー** — 脆弱性報告/方針は [`SECURITY.md`](SECURITY.md) を確認し、公開リリース前は `pnpm run preflight:public` の実行を推奨します。
 
 ---
 
@@ -699,11 +755,16 @@ Claw-Empireはセキュリティを重視した設計になっています：
 コントリビューションを歓迎します！以下の手順でお願いします：
 
 1. リポジトリをフォーク
-2. フィーチャーブランチを作成（`git checkout -b feature/amazing-feature`）
+2. `dev` を基準にフィーチャーブランチを作成（`git checkout -b feature/amazing-feature`）
 3. 変更をコミット（`git commit -m 'Add amazing feature'`）
-4. ブランチにプッシュ（`git push origin feature/amazing-feature`）
-5. Pull Request は原則 `dev` ブランチ宛てで作成（外部コントリビューター向け統合ブランチ）
-6. `main` はメンテナー承認済みの緊急ホットフィックス時のみ使用し、その後 `main -> dev` をバックマージ
+4. PR 前にローカル検証を実行:
+   - `pnpm run format:check`
+   - `pnpm run lint`
+   - `pnpm run build`
+   - `pnpm run test:ci`
+5. ブランチにプッシュ（`git push origin feature/amazing-feature`）
+6. Pull Request は原則 `dev` ブランチ宛てで作成（外部コントリビューター向け統合ブランチ）
+7. `main` はメンテナー承認済みの緊急ホットフィックス時のみ使用し、その後 `main -> dev` をバックマージ
 
 詳細ポリシー: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
@@ -719,6 +780,6 @@ Claw-Empireはセキュリティを重視した設計になっています：
 
 **ピクセルと情熱で作られています。**
 
-*Claw-Empire — AIエージェントたちが働く場所。*
+_Claw-Empire — AIエージェントたちが働く場所。_
 
 </div>

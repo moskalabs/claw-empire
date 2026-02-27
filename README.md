@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.9-blue" alt="Version" />
+  <img src="https://img.shields.io/badge/version-1.2.3-blue" alt="Releases" />
+  <a href="https://github.com/GreenSheep01201/claw-empire/actions/workflows/ci.yml"><img src="https://github.com/GreenSheep01201/claw-empire/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-brightgreen" alt="Node.js 22+" />
   <img src="https://img.shields.io/badge/license-Apache%202.0-orange" alt="License" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey" alt="Platform" />
@@ -20,8 +21,9 @@
 <p align="center">
   <a href="#quick-start">Quick Start</a> &middot;
   <a href="#ai-installation-guide">AI Install Guide</a> &middot;
-  <a href="docs/releases/v1.1.9.md">Release Notes</a> &middot;
+  <a href="docs/releases/v1.2.3.md">Release Notes</a> &middot;
   <a href="#openclaw-integration">OpenClaw</a> &middot;
+  <a href="#direct-messenger-without-openclaw">Direct Messenger</a> &middot;
   <a href="#dollar-command-logic">$ Command</a> &middot;
   <a href="#features">Features</a> &middot;
   <a href="#screenshots">Screenshots</a> &middot;
@@ -66,38 +68,21 @@ Claw-Empire transforms your AI coding assistants — connected via **CLI**, **OA
 
 ---
 
-## Latest Release (v1.1.9)
+## Latest Release (v1.2.3)
 
-- **Sub-agent Status Sync Hardening** — Unknown/out-of-order `agent_status` payloads now trigger canonical live sync, and Codex thread mappings are bounded with TTL+size pruning to prevent stale UI binding accumulation.
-- **Codex Thread Binding Cleanup on Done** — When a sub-agent completes, mapped Codex thread bindings are cleared immediately so delayed stream fragments cannot finalize stale entries.
-- **Delegated Pause/Resume Review-Gate Hotfix** — Paused delegated runs no longer mark linked subtasks as `blocked` from graceful interrupt exits.
-- **Post-resume Delegated Subtask Reconciliation** — After delegated runs complete, linked subtasks are reconciled automatically (`done` on success / `blocked` on real failure), and parent review completion is retried when all subtasks are resolved.
-- **Review-Gate Auto-heal for Stale Blocked Delegations** — Review completion now auto-recovers stale blocked delegated subtasks when their delegated task has already reached `review`/`done`, preventing repeated “team-lead meeting not starting” loops.
-- **Decision Inbox Round-Skip Routing Fix** — Fixed runtime wiring for `review_round_pick -> skip_to_next_round` (`scheduleNextReviewRound`) so round-skip replies no longer fail and misroute into project-level decision mode. Added rollback guard to restore `revision_requested` if scheduling fails.
+- **Unified messenger channels + native adapters** - Standardized built-in channels (`telegram`, `whatsapp`, `discord`, `googlechat`, `slack`, `signal`, `imessage`) with runtime routing and channel-specific send handling.
+- **Settings UX redesign for chat sessions** - Added single "Add Chat" modal flow (create/edit/delete), immediate persist on confirm, and per-session agent mapping with avatar/name display.
+- **Channel-isolated report/meeting relay** - Task-scoped route pinning now relays task broadcasts (`report`, `chat`, `status_update`) only to the originating messenger channel/target.
+- **Decision Inbox in-messenger reply flow** - Decision requests are delivered to the mapped channel, users can respond with numeric choices directly (`1`, `1,3`), and replies are applied with localized ACKs.
+- **Decision delivery dedupe + formatting cleanup** - Added persistent dedupe guard to prevent repeated decision notices and simplified message format for cleaner mobile/messenger readability.
+- **Messenger completion report readability patch** - Long completion reports are auto-summarized for messenger delivery, with key results/progress plus agent identity intro line.
+- **Project binding + safety hardening** - Direct chat enforces existing/new project selection before escalation, improves multilingual intent fallback, and restricts path creation to `PROJECT_PATH_ALLOWED_ROOTS`.
+- **Direct chat reliability improvements** - Added duplicate sentence normalization and strengthened messenger session/route resolution logic.
 
-- Full notes: [`docs/releases/v1.1.9.md`](docs/releases/v1.1.9.md)
+- Full notes: [`docs/releases/v1.2.3.md`](docs/releases/v1.2.3.md)
+- API docs: [`docs/api.md`](docs/api.md), [`docs/openapi.json`](docs/openapi.json)
+- Security policy: [`SECURITY.md`](SECURITY.md)
 
----
-
-## Decision Inbox Addendum (2026-02-22)
-
-- **CEO Decision Gate (Round Progression)** — A review round moves to the next round only after an explicit CEO decision in Decision Inbox; until then, it remains pending.
-- **Project Review Start Label Refinement** — When representative selection is not needed (single active review item), the decision action is shown as `Start Team-Lead Meeting` instead of showing the original request text.
-- **Planning Consolidation Loading Gate (Project Decision)** — When all active project items reach Review, the card first shows `Planning lead is consolidating opinions...` and keeps options hidden until consolidation completes.
-- **Round 1 + Round 2 Decision Gate** — Both review rounds now pause in Decision Inbox on `revision_requested` status; no automatic round transition happens before CEO decision.
-- **Cherry-Pick Multi-Select in Review Decisions** — In each review decision item, you can select multiple team-lead opinions at once and execute remediation in one batch.
-- **Optional Extra Note in Review Decisions** — Along with picked options, an extra remediation note can be entered and included in the same supplement round.
-- **Skip to Next Round Action** — Review decision items now support `Skip to Next Round`, moving from round 1 -> 2 or round 2 -> 3 without opening a duplicated new task line.
-- **Consolidation Summary Formatting + Option Guide** — Consolidated planning summaries now preserve readable line breaks, and single-item project decisions explicitly list available options in the summary.
-- **Project Decision SQL Audit Trail** — Project-level decision state/events are now persisted and surfaced in Project Manager representative-selection history (planning summary, representative picks, follow-up requests, meeting start).
-- **Planning-Lead Character Icon Consistency** — Project decision cards now preserve planning-lead metadata across initial load/live sync and keep the same character avatar (no emoji/sprite flicker).
-- **Single Report Popup After Planning Consolidation** — Task report popup/event is now deferred until the planning-lead LLM consolidated report is generated, preventing the previous double-popup behavior.
-- **Task Hidden State Migration (localStorage -> SQLite)** — Task hide/unhide state is now stored in the DB `hidden` column instead of browser localStorage, preventing hidden IDs from being wiped on server restart. Added `PATCH /api/tasks/:id` hidden field support and `POST /api/tasks/bulk-hide` for batch operations.
-- **Report History Pagination** — Report History modal now paginates the full list at 5 items per page with footer prev/next controls; project-group sub-pagination (3 per group) is preserved within each page.
-
-- Addendum notes: [`docs/releases/v1.1.6.md`](docs/releases/v1.1.6.md)
-
----
 
 ## Screenshots
 
@@ -147,7 +132,7 @@ Claw-Empire transforms your AI coding assistants — connected via **CLI**, **OA
 <tr>
 <td width="50%">
 
-**Messenger Integration** — Send `$` CEO directives from Telegram, Discord, Slack and receive real-time task updates via OpenClaw
+**Messenger Integration** — Configure Telegram, WhatsApp, Discord, Google Chat, Slack, Signal, iMessage sessions and send `$` CEO directives
 
 <img src="Sample_Img/telegram.png" alt="Telegram Integration" width="100%" />
 </td>
@@ -191,42 +176,46 @@ Usage path: **Chat window > Report Request button**, then enter your request.
 
 ## Features
 
-| Feature | Description |
-|---------|-------------|
-| **Pixel-Art Office** | Animated office view with agents walking, working, and attending meetings across 6 departments |
-| **Kanban Task Board** | Full task lifecycle — Inbox, Planned, Collaborating, In Progress, Review, Done — with drag-and-drop |
-| **CEO Chat & Directives** | Direct communication with team leaders; `$` directives support meeting choice plus project path/context routing (`project_path`, `project_context`) |
-| **Multi-Provider Support** | Claude Code, Codex CLI, Gemini CLI, OpenCode, Antigravity — all from one dashboard |
-| **External API Providers** | Connect agents to external LLM APIs (OpenAI, Anthropic, Google, Ollama, OpenRouter, Together, Groq, Cerebras, custom) via Settings > API tab |
-| **OAuth Integration** | GitHub & Google OAuth with AES-encrypted token storage in local SQLite |
-| **Real-time WebSocket** | Live status updates, activity feed, and agent state synchronization |
-| **Active Agent Control** | Active-agent monitor with process/activity/idle metadata and direct kill action for stuck tasks |
-| **Task Report System** | Completion popup, report history, team report drilldown, and planning-lead consolidated archive |
-| **Agent Ranking & XP** | Agents earn XP for completed tasks; ranking board tracks top performers |
-| **Skills Library** | 600+ categorized skills (Frontend, Backend, Design, AI, DevOps, Security, etc.) |
-| **Meeting System** | Planned and ad-hoc meetings with AI-generated minutes and multi-round review |
-| **Git Worktree Isolation** | Each agent works in isolated git branches, merged only on CEO approval |
-| **Multi-Language UI** | English, Korean, Japanese, Chinese — auto-detected or manually set |
-| **Messenger Integration** | Telegram, Discord, Slack and more — send `$` CEO directives and receive task updates via OpenClaw gateway |
-| **PowerPoint Export** | Generate presentation slides from meeting minutes and reports |
-| **Connectivity QA Scripts** | Built-in `test:comm:*` scripts for CLI/OAuth/API communication validation with retry and evidence logs |
-| **In-App Update Notice** | Checks GitHub latest release and shows a top banner with OS-specific `git pull` guidance when a newer version is available |
-| **Department Management** | Planning, Development, Design, QA/QC, DevSecOps, Operations |
+| Feature                        | Description                                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Pixel-Art Office**           | Animated office view with agents walking, working, and attending meetings across 6 departments                                                               |
+| **Kanban Task Board**          | Full task lifecycle — Inbox, Planned, Collaborating, In Progress, Review, Done — with drag-and-drop                                                          |
+| **CEO Chat & Directives**      | Direct communication with team leaders; `$` directives support meeting choice plus project path/context routing (`project_path`, `project_context`)          |
+| **Multi-Provider Support**     | Claude Code, Codex CLI, Gemini CLI, OpenCode, Antigravity — all from one dashboard                                                                           |
+| **External API Providers**     | Connect agents to external LLM APIs (OpenAI, Anthropic, Google, Ollama, OpenRouter, Together, Groq, Cerebras, custom) via Settings > API tab                 |
+| **OAuth Integration**          | GitHub & Google OAuth with AES-encrypted token storage in local SQLite                                                                                       |
+| **Real-time WebSocket**        | Live status updates, activity feed, and agent state synchronization                                                                                          |
+| **Active Agent Control**       | Active-agent monitor with process/activity/idle metadata and direct kill action for stuck tasks                                                              |
+| **Task Report System**         | Completion popup, report history, team report drilldown, and planning-lead consolidated archive                                                              |
+| **Agent Management**           | Hire, edit, and delete agents with multilingual names, role/department/provider selection, and personality fields                                            |
+| **Agent Ranking & XP**         | Agents earn XP for completed tasks; ranking board tracks top performers                                                                                      |
+| **Skills Library**             | 600+ categorized skills (Frontend, Backend, Design, AI, DevOps, Security, etc.) with custom skill upload support                                             |
+| **Meeting System**             | Planned and ad-hoc meetings with AI-generated minutes and multi-round review                                                                                 |
+| **Git Worktree Isolation**     | Each agent works in isolated git branches, merged only on CEO approval                                                                                       |
+| **Multi-Language UI**          | English, Korean, Japanese, Chinese — auto-detected or manually set                                                                                           |
+| **Messenger Integration**      | Telegram, Discord, Slack and more — send `$` CEO directives and receive updates through built-in direct channel sessions (OpenClaw optional)                                                   |
+| **PowerPoint Export**          | Generate presentation slides from meeting minutes and reports                                                                                                |
+| **Connectivity QA Scripts**    | Built-in `test:comm:*` scripts for CLI/OAuth/API communication validation with retry and evidence logs                                                       |
+| **In-App Update Notice**       | Checks GitHub latest release and shows a top banner with OS-specific `git pull` guidance when a newer version is available                                   |
+| **Department Management**      | Planning, Development, Design, QA/QC, DevSecOps, Operations — with dedicated management tab for arrow/drag-and-drop sort order editing                       |
+| **Manual Agent Assignment**    | Assign specific agents to projects; meetings/delegation respect manual selection, with pre-save safeguards for no-agent or leader-only selections            |
+| **Sprite Registration Safety** | Prevents duplicate sprite-number file overwrite by rejecting conflicting uploads with explicit `409 sprite_number_exists` responses                          |
+| **Custom Skill Upload**        | Upload `.md` skill files through the UI to train CLI representatives with custom skills, complete with classroom training animation and management interface |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| **Frontend** | React 19 + Vite 7 + Tailwind CSS 4 + TypeScript 5.9 |
-| **Pixel Art Engine** | PixiJS 8 |
-| **Backend** | Express 5 + SQLite (zero-config embedded DB) |
-| **Real-time** | WebSocket (ws) |
-| **Validation** | Zod 4 |
-| **Icons** | Lucide React |
-| **Routing** | React Router 7 |
-| **Export** | PptxGenJS (PowerPoint generation) |
+| Layer                | Technology                                          |
+| -------------------- | --------------------------------------------------- |
+| **Frontend**         | React 19 + Vite 7 + Tailwind CSS 4 + TypeScript 5.9 |
+| **Pixel Art Engine** | PixiJS 8                                            |
+| **Backend**          | Express 5 + SQLite (zero-config embedded DB)        |
+| **Real-time**        | WebSocket (ws)                                      |
+| **Validation**       | Zod 4                                               |
+| **Icons**            | Lucide React                                        |
+| **Routing**          | React Router 7                                      |
+| **Export**           | PptxGenJS (PowerPoint generation)                   |
 
 <a id="ai-installation-guide">
 ## AI Installation Guide
@@ -306,15 +295,15 @@ curl -s http://127.0.0.1:8790/healthz
 
 Expected: `{"ok":true,...}`
 
-`OPENCLAW_CONFIG` should be an absolute path in `.env` (unquoted preferred in docs). In `v1.0.5`, quoted values and leading `~` are also normalized at runtime.
+Messenger channels are configured in Settings UI and persisted to SQLite (`settings.messengerChannels`). `.env` messenger token/channel variables are no longer used.
 
-### Step 4: Optional OpenClaw gateway + inbox verification
+### Step 4: Optional messenger + inbox verification
 
 ```bash
-curl -s http://127.0.0.1:8790/api/gateway/targets
+curl -s http://127.0.0.1:8790/api/messenger/sessions
 ```
 
-If `OPENCLAW_CONFIG` is valid, this returns available messenger sessions.
+This returns messenger sessions saved in Settings.
 
 ```bash
 curl -X POST http://127.0.0.1:8790/api/inbox \
@@ -324,9 +313,34 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 ```
 
 Expected:
+
 - `200` when `INBOX_WEBHOOK_SECRET` is configured and `x-inbox-secret` matches.
 - `401` when the header is missing/mismatched.
 - `503` when `INBOX_WEBHOOK_SECRET` is not configured on the server.
+
+<a id="direct-messenger-without-openclaw"></a>
+### Step 5: Direct messenger setup (no OpenClaw required)
+
+You can run messenger channels directly from Claw-Empire without OpenClaw.
+
+1. Open `Settings > Channel Messages`.
+2. Click `Add Chat`.
+3. Select a messenger (`telegram`, `whatsapp`, `discord`, `googlechat`, `slack`, `signal`, `imessage`).
+4. Fill in session fields:
+   - `Name` (session label)
+   - messenger token/credential
+   - `Channel/Chat ID` (target)
+   - mapped conversation `Agent`
+5. Click `Confirm` to save immediately (no extra global save step required).
+6. Enable the session, then test:
+   - normal message -> direct agent chat
+   - `$ ...` -> directive flow
+
+Notes:
+- Messenger sessions are persisted in SQLite (`settings.messengerChannels`).
+- Messenger tokens are encrypted at rest (AES-256-GCM) using `OAUTH_ENCRYPTION_SECRET` (fallback: `SESSION_SECRET`) and decrypted only at runtime.
+- `.env` messenger variables (`TELEGRAM_BOT_TOKEN`, `DISCORD_BOT_TOKEN`, `SLACK_BOT_TOKEN`, etc.) are not used.
+- `/api/inbox` + `INBOX_WEBHOOK_SECRET` is only needed for webhook/inbox flows (including OpenClaw bridge).
 
 ---
 
@@ -334,24 +348,24 @@ Expected:
 
 ### Prerequisites
 
-| Tool | Version | Install |
-|------|---------|---------|
-| **Node.js** | >= 22 | [nodejs.org](https://nodejs.org/) |
-| **pnpm** | latest | `corepack enable` (built into Node.js) |
-| **Git** | any | [git-scm.com](https://git-scm.com/) |
+| Tool        | Version | Install                                |
+| ----------- | ------- | -------------------------------------- |
+| **Node.js** | >= 22   | [nodejs.org](https://nodejs.org/)      |
+| **pnpm**    | latest  | `corepack enable` (built into Node.js) |
+| **Git**     | any     | [git-scm.com](https://git-scm.com/)    |
 
 ### One-Click Setup (Recommended)
 
-| Platform | Command |
-|----------|---------|
-| **macOS / Linux** | `git clone https://github.com/GreenSheep01201/claw-empire.git && cd claw-empire && bash install.sh` |
+| Platform                 | Command                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **macOS / Linux**        | `git clone https://github.com/GreenSheep01201/claw-empire.git && cd claw-empire && bash install.sh`                                    |
 | **Windows (PowerShell)** | `git clone https://github.com/GreenSheep01201/claw-empire.git; cd claw-empire; powershell -ExecutionPolicy Bypass -File .\install.ps1` |
 
 If the repo is already cloned:
 
-| Platform | Command |
-|----------|---------|
-| **macOS / Linux** | `git submodule update --init --recursive && bash scripts/openclaw-setup.sh` |
+| Platform                 | Command                                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| **macOS / Linux**        | `git submodule update --init --recursive && bash scripts/openclaw-setup.sh`                                      |
 | **Windows (PowerShell)** | `git submodule update --init --recursive; powershell -ExecutionPolicy Bypass -File .\scripts\openclaw-setup.ps1` |
 
 ### OpenClaw `.env` Requirements (for `/api/inbox`)
@@ -366,6 +380,7 @@ Initial install via `bash install.sh` / `install.ps1` already goes through these
 For existing clones that only run `git pull`, `pnpm dev*` / `pnpm start*` now auto-apply this once when needed and then persist `CLAW_MIGRATION_V1_0_5_DONE=1` to prevent repeated execution.
 
 `/api/inbox` requires server-side `INBOX_WEBHOOK_SECRET` plus an `x-inbox-secret` header that exactly matches it.
+
 - Missing/mismatched header -> `401`
 - Missing server config (`INBOX_WEBHOOK_SECRET`) -> `503`
 
@@ -437,10 +452,10 @@ pnpm dev:local
 
 Open your browser:
 
-| URL | Description |
-|-----|-------------|
-| `http://127.0.0.1:8800` | Frontend (Vite dev server) |
-| `http://127.0.0.1:8790/healthz` | API health check |
+| URL                             | Description                |
+| ------------------------------- | -------------------------- |
+| `http://127.0.0.1:8800`         | Frontend (Vite dev server) |
+| `http://127.0.0.1:8790/healthz` | API health check           |
 
 ### AGENTS.md Setup
 
@@ -462,7 +477,8 @@ pnpm setup -- --port 8790
 ```
 
 <a id="openclaw-integration"></a>
-### OpenClaw Integration Setup (Telegram/Discord/Slack)
+
+### OpenClaw Integration Setup (Telegram/WhatsApp/Discord/Google Chat/Slack/Signal/iMessage)
 
 `install.sh` / `install.ps1` (or `scripts/openclaw-setup.*`) will auto-detect and write `OPENCLAW_CONFIG` when possible.
 
@@ -471,10 +487,10 @@ Recommended `.env` format: absolute path for `OPENCLAW_CONFIG` (unquoted preferr
 
 Default config paths:
 
-| OS | Path |
-|----|------|
-| **macOS / Linux** | `~/.openclaw/openclaw.json` |
-| **Windows** | `%USERPROFILE%\.openclaw\openclaw.json` |
+| OS                | Path                                    |
+| ----------------- | --------------------------------------- |
+| **macOS / Linux** | `~/.openclaw/openclaw.json`             |
+| **Windows**       | `%USERPROFILE%\.openclaw\openclaw.json` |
 
 Manual commands:
 
@@ -495,6 +511,7 @@ curl -s http://127.0.0.1:8790/api/gateway/targets
 ```
 
 <a id="dollar-command-logic"></a>
+
 ### `$` Command -> OpenClaw Chat Delegation Logic
 
 When a chat message starts with `$`, Claw-Empire handles it as a CEO directive:
@@ -532,39 +549,41 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 
 Copy `.env.example` to `.env`. All secrets stay local — never commit `.env`.
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `OAUTH_ENCRYPTION_SECRET` | **Yes** | Encrypts OAuth tokens in SQLite |
-| `PORT` | No | Server port (default: `8790`) |
-| `HOST` | No | Bind address (default: `127.0.0.1`) |
-| `API_AUTH_TOKEN` | Recommended | Bearer token for non-loopback API/WebSocket access |
-| `INBOX_WEBHOOK_SECRET` | **Yes for `/api/inbox`** | Shared secret required in `x-inbox-secret` header |
-| `OPENCLAW_CONFIG` | Recommended for OpenClaw | Absolute path to `openclaw.json` used for gateway target discovery/chat relay |
-| `DB_PATH` | No | SQLite database path (default: `./claw-empire.sqlite`) |
-| `LOGS_DIR` | No | Log directory (default: `./logs`) |
-| `OAUTH_GITHUB_CLIENT_ID` | No | GitHub OAuth App client ID |
-| `OAUTH_GITHUB_CLIENT_SECRET` | No | GitHub OAuth App client secret |
-| `OAUTH_GOOGLE_CLIENT_ID` | No | Google OAuth client ID |
-| `OAUTH_GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret |
-| `OPENAI_API_KEY` | No | OpenAI API key (for Codex) |
-| `UPDATE_CHECK_ENABLED` | No | Enable in-app update check banner (`1` default, set `0` to disable) |
-| `UPDATE_CHECK_REPO` | No | GitHub repo slug used for update checks (default: `GreenSheep01201/claw-empire`) |
-| `UPDATE_CHECK_TTL_MS` | No | Update-check cache TTL in milliseconds (default: `1800000`) |
-| `UPDATE_CHECK_TIMEOUT_MS` | No | GitHub request timeout in milliseconds (default: `4000`) |
-| `AUTO_UPDATE_ENABLED` | No | Default auto-update value when `settings.autoUpdateEnabled` is missing (`0` default) |
-| `AUTO_UPDATE_CHANNEL` | No | Allowed update channel: `patch` (default), `minor`, `all` |
-| `AUTO_UPDATE_IDLE_ONLY` | No | Apply only when no `in_progress` tasks/active CLI processes (`1` default) |
-| `AUTO_UPDATE_CHECK_INTERVAL_MS` | No | Auto-update check interval in milliseconds (default follows `UPDATE_CHECK_TTL_MS`) |
-| `AUTO_UPDATE_INITIAL_DELAY_MS` | No | Delay before first auto-update check after startup (default `60000`, min `60000`) |
-| `AUTO_UPDATE_TARGET_BRANCH` | No | Branch name used for branch guard and `git fetch/pull` target (default `main`) |
-| `AUTO_UPDATE_GIT_FETCH_TIMEOUT_MS` | No | Timeout for `git fetch` during update apply (default `120000`) |
-| `AUTO_UPDATE_GIT_PULL_TIMEOUT_MS` | No | Timeout for `git pull --ff-only` during update apply (default `180000`) |
-| `AUTO_UPDATE_INSTALL_TIMEOUT_MS` | No | Timeout for `pnpm install --frozen-lockfile` during update apply (default `300000`) |
-| `AUTO_UPDATE_COMMAND_OUTPUT_MAX_CHARS` | No | Max in-memory capture size per stdout/stderr stream before tail-trimming (default `200000`) |
-| `AUTO_UPDATE_TOTAL_TIMEOUT_MS` | No | Global timeout cap for one apply run (default `900000`) |
-| `AUTO_UPDATE_RESTART_MODE` | No | Restart policy after auto-apply: `notify` (default), `exit`, `command` |
-| `AUTO_UPDATE_EXIT_DELAY_MS` | No | Delay before process exit in `exit` mode (default `10000`, min `1200`) |
-| `AUTO_UPDATE_RESTART_COMMAND` | No | Executable + args used when restart mode is `command` (shell metacharacters + direct shell launchers rejected; runs with server permissions) |
+| Variable                               | Required                 | Description                                                                                                                                  |
+| -------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OAUTH_ENCRYPTION_SECRET`              | **Yes**                  | Encrypts OAuth tokens and messenger channel tokens in SQLite (AES-256-GCM)                                                                   |
+| `SESSION_SECRET`                       | Fallback                 | Legacy fallback key used only when `OAUTH_ENCRYPTION_SECRET` is not set                                                                      |
+| `PORT`                                 | No                       | Server port (default: `8790`)                                                                                                                |
+| `HOST`                                 | No                       | Bind address (default: `127.0.0.1`)                                                                                                          |
+| `API_AUTH_TOKEN`                       | Recommended              | Bearer token for non-loopback API/WebSocket access                                                                                           |
+| `INBOX_WEBHOOK_SECRET`                 | **Yes for `/api/inbox`** | Shared secret required in `x-inbox-secret` header                                                                                            |
+| `OPENCLAW_CONFIG`                      | Recommended for OpenClaw | Absolute path to `openclaw.json` used for gateway target discovery/chat relay                                                                |
+| `DB_PATH`                              | No                       | SQLite database path (default: `./claw-empire.sqlite`)                                                                                       |
+| `LOGS_DIR`                             | No                       | Log directory (default: `./logs`)                                                                                                            |
+| `OAUTH_GITHUB_CLIENT_ID`               | No                       | GitHub OAuth App client ID                                                                                                                   |
+| `OAUTH_GITHUB_CLIENT_SECRET`           | No                       | GitHub OAuth App client secret                                                                                                               |
+| `OAUTH_GOOGLE_CLIENT_ID`               | No                       | Google OAuth client ID                                                                                                                       |
+| `OAUTH_GOOGLE_CLIENT_SECRET`           | No                       | Google OAuth client secret                                                                                                                   |
+| `OPENAI_API_KEY`                       | No                       | OpenAI API key (for Codex)                                                                                                                   |
+| `REVIEW_MEETING_ONESHOT_TIMEOUT_MS`    | No                       | One-shot meeting timeout in milliseconds (default `65000`; backward-compatible: values `<= 600` are treated as seconds)                    |
+| `UPDATE_CHECK_ENABLED`                 | No                       | Enable in-app update check banner (`1` default, set `0` to disable)                                                                          |
+| `UPDATE_CHECK_REPO`                    | No                       | GitHub repo slug used for update checks (default: `GreenSheep01201/claw-empire`)                                                             |
+| `UPDATE_CHECK_TTL_MS`                  | No                       | Update-check cache TTL in milliseconds (default: `1800000`)                                                                                  |
+| `UPDATE_CHECK_TIMEOUT_MS`              | No                       | GitHub request timeout in milliseconds (default: `4000`)                                                                                     |
+| `AUTO_UPDATE_ENABLED`                  | No                       | Default auto-update value when `settings.autoUpdateEnabled` is missing (`0` default)                                                         |
+| `AUTO_UPDATE_CHANNEL`                  | No                       | Allowed update channel: `patch` (default), `minor`, `all`                                                                                    |
+| `AUTO_UPDATE_IDLE_ONLY`                | No                       | Apply only when no `in_progress` tasks/active CLI processes (`1` default)                                                                    |
+| `AUTO_UPDATE_CHECK_INTERVAL_MS`        | No                       | Auto-update check interval in milliseconds (default follows `UPDATE_CHECK_TTL_MS`)                                                           |
+| `AUTO_UPDATE_INITIAL_DELAY_MS`         | No                       | Delay before first auto-update check after startup (default `60000`, min `60000`)                                                            |
+| `AUTO_UPDATE_TARGET_BRANCH`            | No                       | Branch name used for branch guard and `git fetch/pull` target (default `main`)                                                               |
+| `AUTO_UPDATE_GIT_FETCH_TIMEOUT_MS`     | No                       | Timeout for `git fetch` during update apply (default `120000`)                                                                               |
+| `AUTO_UPDATE_GIT_PULL_TIMEOUT_MS`      | No                       | Timeout for `git pull --ff-only` during update apply (default `180000`)                                                                      |
+| `AUTO_UPDATE_INSTALL_TIMEOUT_MS`       | No                       | Timeout for `pnpm install --frozen-lockfile` during update apply (default `300000`)                                                          |
+| `AUTO_UPDATE_COMMAND_OUTPUT_MAX_CHARS` | No                       | Max in-memory capture size per stdout/stderr stream before tail-trimming (default `200000`)                                                  |
+| `AUTO_UPDATE_TOTAL_TIMEOUT_MS`         | No                       | Global timeout cap for one apply run (default `900000`)                                                                                      |
+| `AUTO_UPDATE_RESTART_MODE`             | No                       | Restart policy after auto-apply: `notify` (default), `exit`, `command`                                                                       |
+| `AUTO_UPDATE_EXIT_DELAY_MS`            | No                       | Delay before process exit in `exit` mode (default `10000`, min `1200`)                                                                       |
+| `AUTO_UPDATE_RESTART_COMMAND`          | No                       | Executable + args used when restart mode is `command` (shell metacharacters + direct shell launchers rejected; runs with server permissions) |
 
 When `API_AUTH_TOKEN` is enabled, remote browser clients enter it at runtime. The token is stored only in `sessionStorage` and is not embedded in Vite build artifacts.
 For `OPENCLAW_CONFIG`, absolute path is recommended. In `v1.0.5`, quoted values and leading `~` are normalized automatically.
@@ -582,10 +601,30 @@ pnpm dev                # binds to 0.0.0.0
 
 # Production build
 pnpm build              # TypeScript check + Vite build
-pnpm start              # run the built server
+pnpm start              # start API/backend server (serves dist in production mode)
 
 # Health check
 curl -fsS http://127.0.0.1:8790/healthz
+```
+
+### CI Verification (Current PR Pipeline)
+
+On every pull request, `.github/workflows/ci.yml` runs:
+
+1. Hidden/bidi Unicode guard for workflow files
+2. `pnpm install --frozen-lockfile`
+3. `pnpm run format:check`
+4. `pnpm run lint`
+5. `pnpm exec playwright install --with-deps`
+6. `pnpm run test:ci` (`test:web --coverage` + `test:api --coverage` + `test:e2e`)
+
+Recommended local pre-PR check:
+
+```bash
+pnpm run format:check
+pnpm run lint
+pnpm run build
+pnpm run test:ci
 ```
 
 ### Communication QA Checks (v1.1.6)
@@ -656,6 +695,7 @@ Use only a plain executable + fixed args format (no shell/interpreter wrappers, 
 ---
 
 <a id="cli-provider-setup"></a>
+
 ## Provider Setup (CLI / OAuth / API)
 
 Claw-Empire supports three provider paths:
@@ -666,12 +706,12 @@ Claw-Empire supports three provider paths:
 
 For CLI mode, install at least one:
 
-| Provider | Install | Auth |
-|----------|---------|------|
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | `npm i -g @anthropic-ai/claude-code` | `claude` (follow prompts) |
-| [Codex CLI](https://github.com/openai/codex) | `npm i -g @openai/codex` | Set `OPENAI_API_KEY` in `.env` |
-| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `npm i -g @google/gemini-cli` | OAuth via Settings panel |
-| [OpenCode](https://github.com/opencode-ai/opencode) | `npm i -g opencode` | Provider-specific |
+| Provider                                                      | Install                              | Auth                           |
+| ------------------------------------------------------------- | ------------------------------------ | ------------------------------ |
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | `npm i -g @anthropic-ai/claude-code` | `claude` (follow prompts)      |
+| [Codex CLI](https://github.com/openai/codex)                  | `npm i -g @openai/codex`             | Set `OPENAI_API_KEY` in `.env` |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli)     | `npm i -g @google/gemini-cli`        | OAuth via Settings panel       |
+| [OpenCode](https://github.com/opencode-ai/opencode)           | `npm i -g opencode`                  | Provider-specific              |
 
 Configure providers and models in the **Settings > CLI Tools** panel within the app.
 
@@ -684,32 +724,43 @@ Skills learn/unlearn automation is currently designed for CLI-capable providers.
 
 ```
 claw-empire/
+├── .github/
+│   └── workflows/
+│       └── ci.yml             # PR CI (Unicode guard, format, lint, tests)
 ├── server/
-│   └── index.ts              # Express 5 + SQLite + WebSocket backend
+│   ├── index.ts              # backend entrypoint
+│   ├── server-main.ts        # runtime wiring/bootstrap
+│   ├── modules/              # routes/workflow/bootstrap lifecycle
+│   ├── test/                 # backend test setup/helpers
+│   └── vitest.config.ts      # backend unit test config
 ├── src/
-│   ├── App.tsx                # Main React app with routing
-│   ├── api.ts                 # Frontend API client
-│   ├── i18n.ts                # Multi-language support (en/ko/ja/zh)
-│   ├── components/
-│   │   ├── OfficeView.tsx     # Pixel-art office with PixiJS agents
-│   │   ├── Dashboard.tsx      # KPI metrics and charts
-│   │   ├── TaskBoard.tsx      # Kanban-style task management
-│   │   ├── ChatPanel.tsx      # CEO-to-agent communication
-│   │   ├── SettingsPanel.tsx  # Company and provider settings
-│   │   ├── SkillsLibrary.tsx  # Agent skills management
-│   │   └── TerminalPanel.tsx  # Real-time execution output viewer
-│   ├── hooks/                 # usePolling, useWebSocket
-│   └── types/                 # TypeScript type definitions
-├── public/sprites/            # 12 pixel-art agent sprites
+│   ├── app/                  # app shell, layout, state orchestration
+│   ├── api/                  # frontend API modules
+│   ├── components/           # UI (office/taskboard/chat/settings)
+│   ├── hooks/                # polling/websocket hooks
+│   ├── test/                 # frontend test setup
+│   ├── types/                # frontend type definitions
+│   ├── App.tsx
+│   ├── api.ts
+│   └── i18n.ts
+├── tests/
+│   └── e2e/                  # Playwright E2E scenarios
+├── public/sprites/           # pixel-art agent sprites
 ├── scripts/
-│   ├── openclaw-setup.sh      # One-click setup (macOS/Linux)
-│   ├── openclaw-setup.ps1     # One-click setup (Windows PowerShell)
-│   ├── preflight-public.sh    # Pre-release security checks
+│   ├── setup.mjs             # environment/bootstrap setup
+│   ├── auto-apply-v1.0.5.mjs # startup migration helper
+│   ├── openclaw-setup.sh     # one-click setup (macOS/Linux)
+│   ├── openclaw-setup.ps1    # one-click setup (Windows PowerShell)
+│   ├── prepare-e2e-runtime.mjs
+│   ├── preflight-public.sh   # pre-release security checks
 │   └── generate-architecture-report.mjs
-├── install.sh                 # Wrapper for scripts/openclaw-setup.sh
-├── install.ps1                # Wrapper for scripts/openclaw-setup.ps1
-├── docs/                      # Design & architecture docs
-├── .env.example               # Environment variable template
+├── install.sh                # wrapper for scripts/openclaw-setup.sh
+├── install.ps1               # wrapper for scripts/openclaw-setup.ps1
+├── docs/                     # design & architecture docs
+├── AGENTS.md                 # local agent/orchestration rules
+├── CONTRIBUTING.md           # branch/PR/review policy
+├── eslint.config.mjs         # flat ESLint config
+├── .env.example              # environment variable template
 └── package.json
 ```
 
@@ -720,12 +771,17 @@ claw-empire/
 Claw-Empire is designed with security in mind:
 
 - **Local-first architecture** — All data stored locally in SQLite; no external cloud services required
-- **Encrypted OAuth tokens** — User-specific OAuth tokens are stored **server-side only** in SQLite, encrypted at rest using `OAUTH_ENCRYPTION_SECRET` (AES-256-GCM). The browser never receives refresh tokens
+- **Encrypted OAuth + messenger tokens** — User-specific OAuth tokens and direct messenger channel tokens are stored **server-side only** in SQLite, encrypted at rest using AES-256-GCM with `OAUTH_ENCRYPTION_SECRET` (`SESSION_SECRET` fallback). The browser never receives refresh tokens
 - **Built-in OAuth Client IDs** — The GitHub and Google OAuth client IDs/secrets embedded in the source code are **public OAuth app credentials**, not user secrets. Per [Google's documentation](https://developers.google.com/identity/protocols/oauth2/native-app), client secrets for installed/desktop apps are "not treated as a secret." This is standard practice for open-source apps (VS Code, Thunderbird, GitHub CLI, etc.). These credentials only identify the app itself — your personal tokens are always encrypted separately
 - **No personal credentials in source** — All user-specific tokens (GitHub, Google OAuth) are stored encrypted in the local SQLite database, never in source code
 - **No secrets in repo** — Comprehensive `.gitignore` blocks `.env`, `*.pem`, `*.key`, `credentials.json`, etc.
 - **Preflight security checks** — Run `pnpm run preflight:public` before any public release to scan for leaked secrets in both working tree and git history
 - **Localhost by default** — Development server binds to `127.0.0.1`, not exposed to network
+
+## API Docs & Security Quick Links
+
+- **API documentation** — Use [`docs/api.md`](docs/api.md) for endpoint overview and usage notes, and [`docs/openapi.json`](docs/openapi.json) for schema/tooling integration.
+- **Security policy** — Review disclosure and policy details in [`SECURITY.md`](SECURITY.md), and run `pnpm run preflight:public` before public releases.
 
 ---
 
@@ -734,11 +790,16 @@ Claw-Empire is designed with security in mind:
 Contributions are welcome! Please:
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+2. Create a feature branch from `dev` (`git checkout -b feature/amazing-feature`)
 3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request to `dev` (default integration branch for contributors)
-6. Use `main` only for maintainer-approved emergency hotfixes, then back-merge `main -> dev`
+4. Run local checks before PR:
+   - `pnpm run format:check`
+   - `pnpm run lint`
+   - `pnpm run build`
+   - `pnpm run test:ci`
+5. Push your branch (`git push origin feature/amazing-feature`)
+6. Open a Pull Request to `dev` (default integration branch for contributors)
+7. Use `main` only for maintainer-approved emergency hotfixes, then back-merge `main -> dev`
 
 Full policy: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
@@ -754,6 +815,6 @@ Full policy: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 **Built with pixels and passion.**
 
-*Claw-Empire — Where AI agents come to work.*
+_Claw-Empire — Where AI agents come to work._
 
 </div>

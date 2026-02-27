@@ -1,11 +1,11 @@
 /**
  * Typed interface for the runtime context object assembled in server-main.ts.
  *
- * All module files keep `// @ts-nocheck` — these annotations exist solely for
- * IDE IntelliSense (autocomplete / hover) and have no compile-time effect.
- *
  * Module-level functions are initially typed as `(...args: any[]) => any`;
  * base-context helpers from server-main.ts carry full signatures.
+ *
+ * This file centralizes runtime wiring contracts used by workflow/routes
+ * modules so strict type-check can validate cross-module integration.
  */
 
 import type { ChildProcess } from "node:child_process";
@@ -13,6 +13,7 @@ import type { IncomingMessage } from "node:http";
 import type { DatabaseSync } from "node:sqlite";
 import type { Express } from "express";
 import type { WebSocket } from "ws";
+import type { RuntimeContextAutoAugmented } from "./runtime-context-auto-augmented";
 
 // ---------------------------------------------------------------------------
 // Helper types (mirrors of unexported types in server-main.ts)
@@ -123,16 +124,17 @@ export interface BaseRuntimeContext {
   // Error classes (stored as constructors)
   IdempotencyConflictError: { new (key: string): Error & { readonly key: string } };
   StorageBusyError: {
-    new (operation: string, attempts: number): Error & {
+    new (
+      operation: string,
+      attempts: number,
+    ): Error & {
       readonly operation: string;
       readonly attempts: number;
     };
   };
 
   // Message idempotency
-  insertMessageWithIdempotency(
-    input: MessageInsertInput,
-  ): Promise<{ message: StoredMessage; created: boolean }>;
+  insertMessageWithIdempotency(input: MessageInsertInput): Promise<{ message: StoredMessage; created: boolean }>;
   resolveMessageIdempotencyKey(
     req: { get(name: string): string | undefined },
     body: Record<string, unknown>,
@@ -187,6 +189,7 @@ export interface WorkflowCoreExports {
   getWorktreeDiffSummary: (...args: any[]) => any;
   hasExplicitWarningFixRequest: (...args: any[]) => any;
   buildTaskExecutionPrompt: (...args: any[]) => any;
+  buildAvailableSkillsPromptBlock: (...args: any[]) => any;
   generateProjectContext: (...args: any[]) => any;
   getRecentChanges: (...args: any[]) => any;
   ensureClaudeMd: (...args: any[]) => any;
@@ -232,7 +235,7 @@ export interface WorkflowAgentExports {
   analyzeSubtaskDepartment: (...args: any[]) => any;
   seedApprovedPlanSubtasks: (...args: any[]) => any;
   seedReviewRevisionSubtasks: (...args: any[]) => any;
-  codexThreadToSubtask: (...args: any[]) => any;
+  codexThreadToSubtask: Map<string, string>;
   spawnCliAgent: (...args: any[]) => any;
   normalizeOAuthProvider: (...args: any[]) => any;
   getNextOAuthLabel: (...args: any[]) => any;
@@ -241,8 +244,11 @@ export interface WorkflowAgentExports {
   getDecryptedOAuthToken: (...args: any[]) => any;
   getProviderModelConfig: (...args: any[]) => any;
   refreshGoogleToken: (...args: any[]) => any;
+  exchangeCopilotToken: (...args: any[]) => any;
   executeCopilotAgent: (...args: any[]) => any;
   executeAntigravityAgent: (...args: any[]) => any;
+  executeApiProviderAgent: (...args: any[]) => any;
+  launchApiProviderAgent: (...args: any[]) => any;
   launchHttpAgent: (...args: any[]) => any;
   killPidTree: (...args: any[]) => any;
   isPidAlive: (...args: any[]) => any;
@@ -283,6 +289,7 @@ export interface WorkflowOrchestrationExports {
   stopProgressTimer: (...args: any[]) => any;
   scheduleNextReviewRound: (...args: any[]) => any;
   notifyCeo: (...args: any[]) => any;
+  archivePlanningConsolidatedReport: (...args: any[]) => any;
   isAgentInMeeting: (...args: any[]) => any;
   startTaskExecutionForAgent: (...args: any[]) => any;
   startPlannedApprovalMeeting: (...args: any[]) => any;
@@ -332,167 +339,6 @@ export interface RouteCollabExports {
 export interface RouteOpsExports {
   prettyStreamJson: (...args: any[]) => any;
   refreshCliUsageData: (...args: any[]) => any;
-}
-
-// ---------------------------------------------------------------------------
-// RuntimeContextAutoAugmented — auto-generated from __ctx usages in modules
-// Keep broad 'any' for IDE completion in @ts-nocheck files.
-// ---------------------------------------------------------------------------
-
-export interface RuntimeContextAutoAugmented {
-  ANSI_ESCAPE_REGEX: any;
-  ANTIGRAVITY_DEFAULT_PROJECT: any;
-  ANTIGRAVITY_ENDPOINTS: any;
-  CLI_SPINNER_LINE_REGEX: any;
-  COLLABORATION_SUBTASK_PREFIXES: any;
-  CONTEXT_IGNORE_DIRS: any;
-  CONTEXT_IGNORE_FILES: any;
-  EXECUTION_CONTINUITY_POLICY_LINES: any;
-  GEMINI_OAUTH_CLIENT_ID: any;
-  GEMINI_OAUTH_CLIENT_SECRET: any;
-  GEMINI_PROJECT_TTL: any;
-  MVP_CODE_REVIEW_POLICY_BASE_LINES: any;
-  REMEDIATION_SUBTASK_PREFIXES: any;
-  ROLE_LABEL: any;
-  ROLE_LABEL_L10N: any;
-  ROLE_PRIORITY: any;
-  SKILLS_CACHE_TTL: any;
-  SUPPORTED_LANGS: any;
-  WARNING_FIX_OVERRIDE_LINE: any;
-  antigravityProjectCache: any;
-  appendMeetingMinuteEntry: any;
-  appendTaskProjectMemo: any;
-  appendTaskReviewFinalMemo: any;
-  archivePlanningConsolidatedReport: any;
-  beginMeetingMinutes: any;
-  buildAvailableSkillsPromptBlock: any;
-  buildFileTree: any;
-  buildHealthPayload: any;
-  buildMvpCodeReviewPolicyBlock: any;
-  buildOAuthStatus: any;
-  buildProjectContextContent: any;
-  buildSubtaskDelegationPrompt: any;
-  cachedCliModels: any;
-  cachedSkills: any;
-  callLeadersToCeoOffice: any;
-  classifyIntent: any;
-  cliOutputDedupCache: any;
-  collectPlannedActionItems: any;
-  collectRevisionMemoItems: any;
-  completeSubtaskFromCli: any;
-  consumeOAuthState: any;
-  copilotTokenCache: any;
-  createDirectAgentTaskAndRun: any;
-  createSubtaskFromCli: any;
-  delegateSubtaskBatch: any;
-  deptCount: any;
-  deriveSubtaskStateFromDelegatedTask: any;
-  detectCliTool: any;
-  detectProjectPath: any;
-  detectReportOutputFormat: any;
-  detectTechStack: any;
-  dismissLeadersFromCeoOffice: any;
-  emitMeetingSpeech: any;
-  exchangeCopilotToken: any;
-  executeApiProviderAgent: any;
-  extractLatestProjectMemoBlock: any;
-  fallbackTurnReply: any;
-  fetchGeminiModels: any;
-  fetchOpenCodeModels: any;
-  fetchSkillsFromSite: any;
-  fileExistsNonEmpty: any;
-  finalizeDelegatedSubtasks: any;
-  findBestSubordinate: any;
-  findExplicitDepartmentByMention: any;
-  finishMeetingMinutes: any;
-  formatMeetingTranscript: any;
-  freshGeminiToken: any;
-  geminiProjectCache: any;
-  generateAnnouncementReply: any;
-  generateChatReply: any;
-  getAllActiveTeamLeaders: any;
-  getDefaultProjectRoot: any;
-  getFlairs: any;
-  getGeminiProjectId: any;
-  getKeyFiles: any;
-  getLatestKnownProjectPath: any;
-  getLeadersByDepartmentIds: any;
-  getOAuthAccountDisplayName: any;
-  getOAuthAutoSwapEnabled: any;
-  getReviewRoundMode: any;
-  getSubtaskDeptExecutionPriority: any;
-  getTaskRelatedDepartmentIds: any;
-  getTaskReviewLeaders: any;
-  getTaskStatusById: any;
-  getTaskSubtaskProgressSummary: any;
-  groupSubtasksByTargetDepartment: any;
-  handleGitHubCallback: any;
-  handleGoogleAntigravityCallback: any;
-  handleSubtaskDelegationBatchComplete: any;
-  handleSubtaskDelegationComplete: any;
-  hasAnyPrefix: any;
-  hasApprovalAgreementSignal: any;
-  hasOpenForeignSubtasks: any;
-  isGitRepo: any;
-  isHardBlockSignal: any;
-  isInternalWorkNarration: any;
-  isLang: any;
-  isMvpDeferralSignal: any;
-  jsonHasKey: any;
-  launchApiProviderAgent: any;
-  linkCrossDeptTaskToParentSubtask: any;
-  loadCodeAssistProject: any;
-  loadRecentReviewRevisionMemoItems: any;
-  localeInstruction: any;
-  markAgentInMeeting: any;
-  markOAuthAccountFailure: any;
-  markOAuthAccountSuccess: any;
-  maybeNotifyAllSubtasksComplete: any;
-  normalizeConversationReply: any;
-  normalizeDeptAliasToken: any;
-  normalizePlannerTargetDeptId: any;
-  normalizeRevisionMemoNote: any;
-  oauthDispatchCursor: any;
-  oauthProviderPrefix: any;
-  orderSubtaskQueuesByDepartment: any;
-  parseAndCreateSubtasks: any;
-  parseGeminiSSEStream: any;
-  parseHttpAgentSubtasks: any;
-  parsePlannerSubtaskAssignments: any;
-  parseSSEStream: any;
-  pickPlanningReportAssignee: any;
-  pickRandom: any;
-  pickUnlinkedTargetSubtask: any;
-  plannerSubtaskRoutingInFlight: any;
-  prioritizeOAuthAccount: any;
-  progressTimers: any;
-  readClaudeToken: any;
-  readCliUsageFromDb: any;
-  readCodexModelsCache: any;
-  readCodexTokens: any;
-  readGeminiCreds: any;
-  readGeminiCredsFromFile: any;
-  readGeminiCredsFromKeychain: any;
-  readSettingString: any;
-  readTimeoutMsEnv: any;
-  rerouteSubtasksByPlanningLeader: any;
-  reserveReviewRevisionMemoItems: any;
-  resolveAntigravityModel: any;
-  resolveCopilotModel: any;
-  resolveDirectiveProjectPath: any;
-  reviewInFlight: any;
-  reviewRoundState: any;
-  rotateOAuthAccounts: any;
-  scheduleNextReviewRound: any;
-  shouldTreatDirectChatAsTask: any;
-  startCrossDeptCooperation: any;
-  startGitHubOAuth: any;
-  startGoogleAntigravityOAuth: any;
-  startReviewConsensusMeeting: any;
-  stripReportRequestPrefix: any;
-  syncSubtaskWithDelegatedTask: any;
-  toModelInfo: any;
-  upsertOAuthCredential: any;
 }
 
 // ---------------------------------------------------------------------------

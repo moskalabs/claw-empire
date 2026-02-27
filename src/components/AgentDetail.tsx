@@ -92,13 +92,13 @@ function useI18n(preferredLocale?: string) {
 function roleLabel(role: string, t: TFunction) {
   switch (role) {
     case "team_leader":
-      return t({ ko: "팀장", en: "Team Leader", ja: "チームリーダー", zh: "组长" });
+      return t({ ko: "?�??, en: "Team Leader", ja: "?�ー?�リ?��???, zh: "组长" });
     case "senior":
-      return t({ ko: "시니어", en: "Senior", ja: "シニア", zh: "高级" });
+      return t({ ko: "?�니??, en: "Senior", ja: "?�ニ??, zh: "高级" });
     case "junior":
-      return t({ ko: "주니어", en: "Junior", ja: "ジュニア", zh: "初级" });
+      return t({ ko: "주니??, en: "Junior", ja: "?�ュ?�ア", zh: "?�级" });
     case "intern":
-      return t({ ko: "인턴", en: "Intern", ja: "インターン", zh: "实习生" });
+      return t({ ko: "?�턴", en: "Intern", ja: "?�ン?�ー??, zh: "实习?? });
     default:
       return role;
   }
@@ -154,13 +154,13 @@ function oauthAccountLabel(account: OAuthAccountInfo): string {
 function statusLabel(status: string, t: TFunction) {
   switch (status) {
     case "idle":
-      return t({ ko: "대기중", en: "Idle", ja: "待機中", zh: "空闲" });
+      return t({ ko: "?�기중", en: "Idle", ja: "待機�?, zh: "空闲" });
     case "working":
-      return t({ ko: "근무중", en: "Working", ja: "作業中", zh: "工作中" });
+      return t({ ko: "근무�?, en: "Working", ja: "作�?�?, zh: "工作�? });
     case "break":
-      return t({ ko: "휴식중", en: "Break", ja: "休憩中", zh: "休息中" });
+      return t({ ko: "?�식�?, en: "Break", ja: "休憩�?, zh: "休息�? });
     case "offline":
-      return t({ ko: "오프라인", en: "Offline", ja: "オフライン", zh: "离线" });
+      return t({ ko: "?�프?�인", en: "Offline", ja: "?�フ?�イ??, zh: "离线" });
     default:
       return status;
   }
@@ -169,19 +169,19 @@ function statusLabel(status: string, t: TFunction) {
 function taskStatusLabel(status: string, t: TFunction) {
   switch (status) {
     case "inbox":
-      return t({ ko: "수신함", en: "Inbox", ja: "受信箱", zh: "收件箱" });
+      return t({ ko: "?�신??, en: "Inbox", ja: "?�信�?, zh: "?�件�? });
     case "planned":
-      return t({ ko: "계획됨", en: "Planned", ja: "計画済み", zh: "已计划" });
+      return t({ ko: "계획??, en: "Planned", ja: "計画済み", zh: "已�??? });
     case "in_progress":
-      return t({ ko: "진행 중", en: "In Progress", ja: "進行中", zh: "进行中" });
+      return t({ ko: "진행 �?, en: "In Progress", ja: "?�行�?, zh: "进行�? });
     case "review":
-      return t({ ko: "검토", en: "Review", ja: "レビュー", zh: "审核" });
+      return t({ ko: "검??, en: "Review", ja: "?�ビ?�ー", zh: "审核" });
     case "done":
-      return t({ ko: "완료", en: "Done", ja: "完了", zh: "完成" });
+      return t({ ko: "?�료", en: "Done", ja: "完了", zh: "完成" });
     case "pending":
-      return t({ ko: "보류", en: "Pending", ja: "保留", zh: "待处理" });
+      return t({ ko: "보류", en: "Pending", ja: "保留", zh: "待处?? });
     case "cancelled":
-      return t({ ko: "취소", en: "Cancelled", ja: "キャンセル", zh: "已取消" });
+      return t({ ko: "취소", en: "Cancelled", ja: "??��?�セ??, zh: "已取�? });
     default:
       return status;
   }
@@ -190,17 +190,17 @@ function taskStatusLabel(status: string, t: TFunction) {
 function taskTypeLabel(type: string, t: TFunction) {
   switch (type) {
     case "general":
-      return t({ ko: "일반", en: "General", ja: "一般", zh: "通用" });
+      return t({ ko: "?�반", en: "General", ja: "一??, zh: "?�用" });
     case "development":
-      return t({ ko: "개발", en: "Development", ja: "開発", zh: "开发" });
+      return t({ ko: "개발", en: "Development", ja: "?�発", zh: "开?? });
     case "design":
-      return t({ ko: "디자인", en: "Design", ja: "デザイン", zh: "设计" });
+      return t({ ko: "?�자??, en: "Design", ja: "?�ザ?�ン", zh: "设�?" });
     case "analysis":
-      return t({ ko: "분석", en: "Analysis", ja: "分析", zh: "分析" });
+      return t({ ko: "분석", en: "Analysis", ja: "?�析", zh: "?�析" });
     case "presentation":
-      return t({ ko: "발표", en: "Presentation", ja: "プレゼン", zh: "演示" });
+      return t({ ko: "발표", en: "Presentation", ja: "?�レ?�ン", zh: "演示" });
     case "documentation":
-      return t({ ko: "문서화", en: "Documentation", ja: "ドキュメント", zh: "文档" });
+      return t({ ko: "문서??, en: "Documentation", ja: "?�キ?�メ?�ト", zh: "?�档" });
     default:
       return type;
   }
@@ -227,8 +227,8 @@ export default function AgentDetail({
   const [selectedNameKo, setSelectedNameKo] = useState(agent.name_ko ?? "");
   const [savingName, setSavingName] = useState(false);
   const [editingAvatar, setEditingAvatar] = useState(false);
-  const [selectedEmoji, setSelectedEmoji] = useState(agent.avatar_emoji ?? "🤖");
-  const [selectedSpriteId, setSelectedSpriteId] = useState<number | null>(agent.sprite_id ?? null);
+  const [selectedEmoji, setSelectedEmoji] = useState(agent.avatar_emoji ?? "?��");
+  const [selectedSpriteId, setSelectedSpriteId] = useState<number | null>(agent.sprite_number ?? null);
   const [selectedAvatarUrl, setSelectedAvatarUrl] = useState(agent.avatar_url ?? "");
   const [savingAvatar, setSavingAvatar] = useState(false);
   const [editingRole, setEditingRole] = useState(false);
@@ -269,7 +269,7 @@ export default function AgentDetail({
   const requiresOAuthAccount = selectedCli === "copilot" || selectedCli === "antigravity";
   const requiresApiProvider = selectedCli === "api";
   const canSaveCli = requiresApiProvider
-    ? false  // API 프로바이더는 설정 > API 탭에서만 배정
+    ? false  // API ?�로바이?�는 ?�정 > API ??��?�만 배정
     : (!requiresOAuthAccount || Boolean(selectedOAuthAccountId));
 
   const xpLevel = Math.floor(agent.stats_xp / 100) + 1;
@@ -302,8 +302,7 @@ export default function AgentDetail({
     }
   }, [requiresOAuthAccount, activeOAuthAccounts, selectedOAuthAccountId]);
 
-  // API 프로바이더는 설정 > API 탭에서만 배정하므로 별도 로딩 불필요
-
+  // API ?�로바이?�는 ?�정 > API ??��?�만 배정?��?�?별도 로딩 불필??
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="w-[calc(100vw-1.5rem)] max-w-[480px] max-h-[85vh] overflow-hidden rounded-2xl border border-slate-700 bg-slate-800 shadow-2xl">
@@ -320,8 +319,7 @@ export default function AgentDetail({
             onClick={onClose}
             className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-700/50 hover:bg-slate-600 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
           >
-            ✕
-          </button>
+            ??          </button>
 
           <div className="flex items-center gap-4">
             {/* Avatar */}
@@ -353,7 +351,7 @@ export default function AgentDetail({
                     ))}
                   </div>
                   {/* Custom Avatar Images */}
-                  <div className="text-xs text-slate-400">{t({ ko: "커스텀 프로필", en: "Custom Profile", ja: "カスタムプロフィール", zh: "自定义头像" })}</div>
+                  <div className="text-xs text-slate-400">{t({ ko: "커스?� ?�로??, en: "Custom Profile", ja: "?�ス?�ム?�ロ?�ィ?�ル", zh: "?�定义头?? })}</div>
                   <div className="grid grid-cols-4 gap-1 p-2 bg-slate-700 rounded-lg">
                     {["/avatars/ceo-1.jpg", "/avatars/ceo-2.jpg", "/avatars/ceo-3.jpg", "/avatars/ceo-4.jpg", "/avatars/ceo-5.jpg", "/avatars/ceo-6.jpg", "/avatars/ceo-7.jpg", "/avatars/ceo-8.jpg", "/avatars/ceo-9.jpg", "/avatars/ceo-10.jpg", "/avatars/ceo-11.jpg", "/avatars/ceo-12.jpg", "/avatars/ceo-13.jpg", "/avatars/ceo-14.jpg", "/avatars/ceo-15.jpg", "/avatars/ceo-16.jpg", "/avatars/ceo-17.jpg", "/avatars/ceo-18.jpg"].map((url) => (
                       <button
@@ -383,7 +381,7 @@ export default function AgentDetail({
                         setSavingAvatar(true);
                         try {
                           await api.updateAgent(agent.id, {
-                            sprite_id: selectedAvatarUrl ? null : selectedSpriteId,
+                            sprite_number: selectedAvatarUrl ? null : selectedSpriteId,
                             avatar_url: selectedAvatarUrl || null,
                           });
                           onAgentUpdated?.();
@@ -396,17 +394,17 @@ export default function AgentDetail({
                       }}
                       className="text-xs px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded disabled:opacity-50"
                     >
-                      {savingAvatar ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                      {savingAvatar ? "..." : t({ ko: "?�??, en: "Save", ja: "保存", zh: "保存" })}
                     </button>
                     <button
                       onClick={() => {
                         setEditingAvatar(false);
-                        setSelectedSpriteId(agent.sprite_id ?? null);
+                        setSelectedSpriteId(agent.sprite_number ?? null);
                         setSelectedAvatarUrl(agent.avatar_url ?? "");
                       }}
                       className="text-xs px-2 py-1 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded"
                     >
-                      {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                      {t({ ko: "취소", en: "Cancel", ja: "??��?�セ??, zh: "?�消" })}
                     </button>
                   </div>
                 </div>
@@ -414,7 +412,7 @@ export default function AgentDetail({
                 <button
                   onClick={() => setEditingAvatar(true)}
                   className="relative"
-                  title={t({ ko: "클릭하여 아바타 변경", en: "Click to change avatar", ja: "クリックしてアバターを変更", zh: "点击更改头像" })}
+                  title={t({ ko: "?�릭?�여 ?�바?� 변�?, en: "Click to change avatar", ja: "??��?�ク?�て?�バ?�ー?�変??, zh: "?�击?�改头像" })}
                 >
                   <AgentAvatar
                     agent={agent}
@@ -424,7 +422,7 @@ export default function AgentDetail({
                     className={agent.status === "working" ? "animate-agent-work" : ""}
                   />
                   <div className="absolute inset-0 bg-black/50 rounded-2xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                    <span className="text-white text-xs">✏️</span>
+                    <span className="text-white text-xs">?�️</span>
                   </div>
                 </button>
               )}
@@ -449,14 +447,14 @@ export default function AgentDetail({
                       type="text"
                       value={selectedName}
                       onChange={(e) => setSelectedName(e.target.value)}
-                      placeholder={t({ ko: "영문 이름", en: "English name", ja: "英語名", zh: "英文名" })}
+                      placeholder={t({ ko: "?�문 ?�름", en: "English name", ja: "?�語??, zh: "?�文?? })}
                       className="bg-slate-700 text-white text-sm rounded px-2 py-1 border border-slate-600 focus:outline-none focus:border-blue-500 w-24"
                     />
                     <input
                       type="text"
                       value={selectedNameKo}
                       onChange={(e) => setSelectedNameKo(e.target.value)}
-                      placeholder={t({ ko: "한글 이름", en: "Korean name", ja: "韓国語名", zh: "韩文名" })}
+                      placeholder={t({ ko: "?��? ?�름", en: "Korean name", ja: "?�国語名", zh: "?�文?? })}
                       className="bg-slate-700 text-white text-sm rounded px-2 py-1 border border-slate-600 focus:outline-none focus:border-blue-500 w-24"
                     />
                     <button
@@ -478,7 +476,7 @@ export default function AgentDetail({
                       }}
                       className="text-xs px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
                     >
-                      {savingName ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                      {savingName ? "..." : t({ ko: "?�??, en: "Save", ja: "保存", zh: "保存" })}
                     </button>
                     <button
                       onClick={() => {
@@ -488,19 +486,19 @@ export default function AgentDetail({
                       }}
                       className="text-xs px-2 py-1 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
                     >
-                      {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                      {t({ ko: "취소", en: "Cancel", ja: "??��?�セ??, zh: "?�消" })}
                     </button>
                   </div>
                 ) : (
                   <button
                     onClick={() => setEditingName(true)}
                     className="flex items-center gap-1 group"
-                    title={t({ ko: "클릭하여 이름 변경", en: "Click to rename", ja: "クリックして名前を変更", zh: "点击更改名称" })}
+                    title={t({ ko: "?�릭?�여 ?�름 변�?, en: "Click to rename", ja: "??��?�ク?�て?�前?�変??, zh: "?�击?�改?�称" })}
                   >
                     <h2 className="text-lg font-bold text-white group-hover:text-blue-300 transition-colors">
                       {locale === "ko" ? agent.name_ko ?? agent.name : agent.name ?? agent.name_ko}
                     </h2>
-                    <span className="text-xs text-slate-500 group-hover:text-slate-300 transition-colors">✏️</span>
+                    <span className="text-xs text-slate-500 group-hover:text-slate-300 transition-colors">?�️</span>
                   </button>
                 )}
                 <span className={`text-xs px-1.5 py-0.5 rounded ${statusCfg.bg} ${statusCfg.color}`}>
@@ -516,10 +514,10 @@ export default function AgentDetail({
                       onChange={(e) => setSelectedRole(e.target.value as Agent["role"])}
                       className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
                     >
-                      <option value="team_leader">{t({ ko: "팀장", en: "Team Leader", ja: "チームリーダー", zh: "组长" })}</option>
-                      <option value="senior">{t({ ko: "시니어", en: "Senior", ja: "シニア", zh: "高级" })}</option>
-                      <option value="junior">{t({ ko: "주니어", en: "Junior", ja: "ジュニア", zh: "初级" })}</option>
-                      <option value="intern">{t({ ko: "인턴", en: "Intern", ja: "インターン", zh: "实习生" })}</option>
+                      <option value="team_leader">{t({ ko: "?�??, en: "Team Leader", ja: "?�ー?�リ?��???, zh: "组长" })}</option>
+                      <option value="senior">{t({ ko: "?�니??, en: "Senior", ja: "?�ニ??, zh: "高级" })}</option>
+                      <option value="junior">{t({ ko: "주니??, en: "Junior", ja: "?�ュ?�ア", zh: "?�级" })}</option>
+                      <option value="intern">{t({ ko: "?�턴", en: "Intern", ja: "?�ン?�ー??, zh: "实习?? })}</option>
                     </select>
                     <button
                       disabled={savingRole}
@@ -537,7 +535,7 @@ export default function AgentDetail({
                       }}
                       className="text-xs px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded disabled:opacity-50"
                     >
-                      {savingRole ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                      {savingRole ? "..." : t({ ko: "?�??, en: "Save", ja: "保存", zh: "保存" })}
                     </button>
                     <button
                       onClick={() => {
@@ -546,23 +544,23 @@ export default function AgentDetail({
                       }}
                       className="text-xs px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded"
                     >
-                      {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                      {t({ ko: "취소", en: "Cancel", ja: "??��?�セ??, zh: "?�消" })}
                     </button>
                   </>
                 ) : (
                   <button
                     onClick={() => setEditingRole(true)}
                     className="hover:text-slate-200 transition-colors"
-                    title={t({ ko: "역할 변경", en: "Change role", ja: "役割を変更", zh: "更改角色" })}
+                    title={t({ ko: "??�� 변�?, en: "Change role", ja: "役割?�変??, zh: "?�改角色" })}
                   >
-                    {roleLabel(agent.role, t)} ✏️
+                    {roleLabel(agent.role, t)} ?�️
                   </button>
                 )}
               </div>
               <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                 {editingCli ? (
                   <>
-                    <span>🔧</span>
+                    <span>?��</span>
                     <select
                       value={selectedCli}
                       onChange={(e) => setSelectedCli(e.target.value as Agent["cli_provider"])}
@@ -575,7 +573,7 @@ export default function AgentDetail({
                     {requiresOAuthAccount && (
                       oauthLoading ? (
                         <span className="text-[10px] text-slate-400">
-                          {t({ ko: "계정 로딩...", en: "Loading accounts...", ja: "アカウント読み込み中...", zh: "正在加载账号..." })}
+                          {t({ ko: "계정 로딩...", en: "Loading accounts...", ja: "?�カ?�ン?�読?�込?�中...", zh: "正在?�载�?��..." })}
                         </span>
                       ) : activeOAuthAccounts.length > 0 ? (
                         <select
@@ -592,10 +590,10 @@ export default function AgentDetail({
                       ) : (
                         <span className="text-[10px] text-amber-300">
                           {t({
-                            ko: "활성 OAuth 계정 없음",
+                            ko: "?�성 OAuth 계정 ?�음",
                             en: "No active OAuth account",
-                            ja: "有効な OAuth アカウントなし",
-                            zh: "没有可用的 OAuth 账号",
+                            ja: "?�効??OAuth ?�カ?�ン?�な??,
+                            zh: "没有??��??OAuth �?��",
                           })}
                         </span>
                       )
@@ -603,10 +601,10 @@ export default function AgentDetail({
                     {requiresApiProvider && (
                       <span className="text-[10px] text-amber-300">
                         {t({
-                          ko: "⚙️ 설정 > API 탭에서 모델을 배정하세요",
-                          en: "⚙️ Assign models in Settings > API tab",
-                          ja: "⚙️ 設定 > API タブでモデルを割り当ててください",
-                          zh: "⚙️ 请在设置 > API 标签页中分配模型",
+                          ko: "?�️ ?�정 > API ??��??모델??배정?�세??,
+                          en: "?�️ Assign models in Settings > API tab",
+                          ja: "?�️ �?�� > API ?�ブ?�モ?�ル?�割?�当?�て?�だ?�い",
+                          zh: "?�️ 请在设置 > API ?��?页中?�配模型",
                         })}
                       </span>
                     )}
@@ -631,7 +629,7 @@ export default function AgentDetail({
                       }}
                       className="text-[10px] px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
                     >
-                      {savingCli ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                      {savingCli ? "..." : t({ ko: "?�??, en: "Save", ja: "保存", zh: "保存" })}
                     </button>
                     <button
                       onClick={() => {
@@ -643,19 +641,19 @@ export default function AgentDetail({
                       }}
                       className="text-[10px] px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
                     >
-                      {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                      {t({ ko: "취소", en: "Cancel", ja: "??��?�セ??, zh: "?�消" })}
                     </button>
                   </>
                 ) : (
                   <button
                     onClick={() => setEditingCli(true)}
                     className="flex items-center gap-1 hover:text-slate-300 transition-colors"
-                    title={t({ ko: "클릭하여 CLI 변경", en: "Click to change CLI", ja: "クリックして CLI を変更", zh: "点击更改 CLI" })}
+                    title={t({ ko: "?�릭?�여 CLI 변�?, en: "Click to change CLI", ja: "??��?�ク?�て CLI ?�変??, zh: "?�击?�改 CLI" })}
                   >
-                    🔧 {agent.cli_provider === "api" && agent.api_model
+                    ?�� {agent.cli_provider === "api" && agent.api_model
                       ? `API: ${agent.api_model}`
                       : (CLI_LABELS[agent.cli_provider] ?? agent.cli_provider)}
-                    <span className="text-[9px] text-slate-600 ml-0.5">✏️</span>
+                    <span className="text-[9px] text-slate-600 ml-0.5">?�️</span>
                   </button>
                 )}
               </div>
@@ -682,14 +680,14 @@ export default function AgentDetail({
         {/* Tabs */}
         <div className="flex border-b border-slate-700">
           {[
-            { key: "info", label: t({ ko: "정보", en: "Info", ja: "情報", zh: "信息" }) },
+            { key: "info", label: t({ ko: "?�보", en: "Info", ja: "?�報", zh: "信息" }) },
             {
               key: "tasks",
-              label: `${t({ ko: "업무", en: "Tasks", ja: "タスク", zh: "任务" })} (${agentTasks.length})`,
+              label: `${t({ ko: "?�무", en: "Tasks", ja: "?�ス??, zh: "任务" })} (${agentTasks.length})`,
             },
             {
               key: "alba",
-              label: `${t({ ko: "알바생", en: "Sub-agents", ja: "サブエージェント", zh: "子代理" })} (${agentSubAgents.length})`,
+              label: `${t({ ko: "?�바??, en: "Sub-agents", ja: "?�ブ?�ー?�ェ?�ト", zh: "子代?? })} (${agentSubAgents.length})`,
             },
           ].map((tabItem) => (
             <button
@@ -712,11 +710,11 @@ export default function AgentDetail({
             <div className="space-y-3">
               <div className="bg-slate-700/30 rounded-lg p-3">
                 <div className="text-xs text-slate-500 mb-1">
-                  {t({ ko: "성격", en: "Personality", ja: "性格", zh: "性格" })}
+                  {t({ ko: "?�격", en: "Personality", ja: "?�格", zh: "?�格" })}
                 </div>
                 <div className="text-sm text-slate-300">
                   {agent.personality ??
-                    t({ ko: "설정 없음", en: "Not set", ja: "未設定", zh: "未设置" })}
+                    t({ ko: "?�정 ?�음", en: "Not set", ja: "?�設�?, zh: "?��?�? })}
                 </div>
               </div>
 
@@ -726,19 +724,19 @@ export default function AgentDetail({
                     {agent.stats_tasks_done}
                   </div>
                   <div className="text-[10px] text-slate-500">
-                    {t({ ko: "완료 업무", en: "Completed", ja: "完了タスク", zh: "已完成任务" })}
+                    {t({ ko: "?�료 ?�무", en: "Completed", ja: "完了?�ス??, zh: "已完?�任?? })}
                   </div>
                 </div>
                 <div className="bg-slate-700/30 rounded-lg p-3 text-center">
                   <div className="text-lg font-bold text-white">{xpLevel}</div>
-                  <div className="text-[10px] text-slate-500">{t({ ko: "레벨", en: "Level", ja: "レベル", zh: "等级" })}</div>
+                  <div className="text-[10px] text-slate-500">{t({ ko: "?�벨", en: "Level", ja: "?�ベ??, zh: "等级" })}</div>
                 </div>
                 <div className="bg-slate-700/30 rounded-lg p-3 text-center">
                   <div className="text-lg font-bold text-white">
                     {agentSubAgents.filter((s) => s.status === "working").length}
                   </div>
                   <div className="text-[10px] text-slate-500">
-                    {t({ ko: "알바생", en: "Sub-agents", ja: "サブエージェント", zh: "子代理" })}
+                    {t({ ko: "?�바??, en: "Sub-agents", ja: "?�ブ?�ー?�ェ?�ト", zh: "子代?? })}
                   </div>
                 </div>
               </div>
@@ -748,13 +746,13 @@ export default function AgentDetail({
                   onClick={() => onChat(agent)}
                   className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
                 >
-                  💬 {t({ ko: "대화하기", en: "Chat", ja: "チャット", zh: "对话" })}
+                  ?�� {t({ ko: "?�?�하�?, en: "Chat", ja: "?�ャ?�ト", zh: "对话" })}
                 </button>
                 <button
                   onClick={() => onAssignTask(agent.id)}
                   className="flex-1 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
                 >
-                  📋 {t({ ko: "업무 배정", en: "Assign Task", ja: "タスク割り当て", zh: "分配任务" })}
+                  ?�� {t({ ko: "?�무 배정", en: "Assign Task", ja: "?�ス??��?�当??, zh: "?�配任务" })}
                 </button>
               </div>
               {agent.status === "working" && agent.current_task_id && onOpenTerminal && (
@@ -762,7 +760,7 @@ export default function AgentDetail({
                   onClick={() => onOpenTerminal(agent.current_task_id!)}
                   className="w-full mt-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
                 >
-                  &#128421; {t({ ko: "터미널 보기", en: "View Terminal", ja: "ターミナル表示", zh: "查看终端" })}
+                  &#128421; {t({ ko: "?��???보기", en: "View Terminal", ja: "?�ー?�ナ?�表�?, zh: "?�看终端" })}
                 </button>
               )}
             </div>
@@ -772,7 +770,7 @@ export default function AgentDetail({
             <div className="space-y-2">
               {agentTasks.length === 0 ? (
                 <div className="text-center py-8 text-slate-500 text-sm">
-                  {t({ ko: "배정된 업무가 없습니다", en: "No assigned tasks", ja: "割り当てられたタスクはありません", zh: "暂无已分配任务" })}
+                  {t({ ko: "배정???�무가 ?�습?�다", en: "No assigned tasks", ja: "?�り当て?�れ?�タ?�ク??��?�ま?�ん", zh: "?�无已分?�任?? })}
                 </div>
               ) : (
                 agentTasks.map((taskItem) => {
@@ -840,9 +838,9 @@ export default function AgentDetail({
                                 {st.delegated_task_id && st.status !== 'done' && (
                                   <span
                                     className="text-blue-400 shrink-0"
-                                    title={t({ ko: "위임됨", en: "Delegated", ja: "委任済み", zh: "已委派" })}
+                                    title={t({ ko: "?�임??, en: "Delegated", ja: "委任済み", zh: "已委�? })}
                                   >
-                                    🔗
+                                    ?��
                                   </span>
                                 )}
                                 {st.status === 'blocked' && st.blocked_reason && (
@@ -866,14 +864,14 @@ export default function AgentDetail({
             <div className="space-y-2">
               {agentSubAgents.length === 0 ? (
                 <div className="text-center py-8 text-slate-500 text-sm">
-                  <div className="text-3xl mb-2">🧑‍💼</div>
-                  {t({ ko: "현재 알바생이 없습니다", en: "No sub-agents currently", ja: "現在サブエージェントはいません", zh: "当前没有子代理" })}
+                  <div className="text-3xl mb-2">?��?��?/div>
+                  {t({ ko: "?�재 ?�바?�이 ?�습?�다", en: "No sub-agents currently", ja: "?�在?�ブ?�ー?�ェ?�ト??��?�せ??, zh: "当前没有子代?? })}
                   <div className="text-xs mt-1 text-slate-600">
                     {t({
-                      ko: "병렬 처리 시 자동으로 알바생이 소환됩니다",
+                      ko: "병렬 처리 ???�동?�로 ?�바?�이 ?�환?�니??,
                       en: "Sub-agents are spawned automatically during parallel work.",
-                      ja: "並列処理時にサブエージェントが自動で生成されます。",
-                      zh: "并行处理时会自动生成子代理。",
+                      ja: "�?��??��?�に?�ブ?�ー?�ェ?�ト?�自?�で?�成?�れ?�す??,
+                      zh: "并行处理?�会?�动?�成子代?��?,
                     })}
                   </div>
                 </div>
@@ -888,7 +886,7 @@ export default function AgentDetail({
                     <div className="w-8 h-8 rounded-full bg-amber-500/20 overflow-hidden flex items-center justify-center">
                       <img
                         src={`/sprites/${getSubAgentSpriteNum(s.id)}-D-1.png`}
-                        alt={t({ ko: "알바생", en: "Sub-agent", ja: "サブエージェント", zh: "子代理" })}
+                        alt={t({ ko: "?�바??, en: "Sub-agent", ja: "?�ブ?�ー?�ェ?�ト", zh: "子代?? })}
                         className="w-full h-full object-cover"
                         style={{ imageRendering: "pixelated" }}
                       />
@@ -896,14 +894,14 @@ export default function AgentDetail({
                     <div className="flex-1 min-w-0">
                       <div className="text-sm text-white truncate flex items-center gap-1.5">
                         <span className="text-[10px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">
-                          {t({ ko: "알바", en: "Sub", ja: "サブ", zh: "子任务" })}
+                          {t({ ko: "?�바", en: "Sub", ja: "?�ブ", zh: "子任?? })}
                         </span>
                         {s.task}
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">
                         {s.status === "working"
-                          ? `🔨 ${t({ ko: "작업중...", en: "Working...", ja: "作業中...", zh: "工作中..." })}`
-                          : `✅ ${t({ ko: "완료", en: "Done", ja: "完了", zh: "完成" })}`}
+                          ? `?�� ${t({ ko: "?�업�?..", en: "Working...", ja: "作�?�?..", zh: "工作�?.." })}`
+                          : `??${t({ ko: "?�료", en: "Done", ja: "完了", zh: "完成" })}`}
                       </div>
                     </div>
                     {s.status === "working" && (
