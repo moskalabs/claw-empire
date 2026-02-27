@@ -222,6 +222,18 @@ export default function AgentDetail({
 }: AgentDetailProps) {
   const { t, locale } = useI18n();
   const [tab, setTab] = useState<"info" | "tasks" | "alba">("info");
+  const [editingName, setEditingName] = useState(false);
+  const [selectedName, setSelectedName] = useState(agent.name);
+  const [selectedNameKo, setSelectedNameKo] = useState(agent.name_ko ?? "");
+  const [savingName, setSavingName] = useState(false);
+  const [editingAvatar, setEditingAvatar] = useState(false);
+  const [selectedEmoji, setSelectedEmoji] = useState(agent.avatar_emoji ?? "🤖");
+  const [selectedSpriteId, setSelectedSpriteId] = useState<number | null>(agent.sprite_id ?? null);
+  const [selectedAvatarUrl, setSelectedAvatarUrl] = useState(agent.avatar_url ?? "");
+  const [savingAvatar, setSavingAvatar] = useState(false);
+  const [editingRole, setEditingRole] = useState(false);
+  const [selectedRole, setSelectedRole] = useState(agent.role);
+  const [savingRole, setSavingRole] = useState(false);
   const [editingCli, setEditingCli] = useState(false);
   const [selectedCli, setSelectedCli] = useState(agent.cli_provider);
   const [selectedOAuthAccountId, setSelectedOAuthAccountId] = useState(agent.oauth_account_id ?? "");
@@ -313,14 +325,109 @@ export default function AgentDetail({
 
           <div className="flex items-center gap-4">
             {/* Avatar */}
-            <div className="relative">
-              <AgentAvatar
-                agent={agent}
-                agents={agents}
-                size={64}
-                rounded="2xl"
-                className={agent.status === "working" ? "animate-agent-work" : ""}
-              />
+            <div className="relative group">
+              {editingAvatar ? (
+                <div className="flex flex-col items-center gap-2">
+                  {/* Sprite Grid */}
+                  <div className="grid grid-cols-4 gap-1 p-2 bg-slate-700 rounded-lg">
+                    {Array.from({ length: 15 }, (_, i) => i + 1).map((num) => (
+                      <button
+                        key={num}
+                        onClick={() => {
+                          setSelectedSpriteId(num);
+                          setSelectedAvatarUrl("");
+                        }}
+                        className={`w-10 h-10 rounded overflow-hidden border-2 transition-all ${
+                          selectedSpriteId === num && !selectedAvatarUrl
+                            ? "border-blue-500 scale-110"
+                            : "border-transparent hover:border-slate-500"
+                        }`}
+                      >
+                        <img
+                          src={`/sprites/${num}-D-1.png`}
+                          alt={`Sprite ${num}`}
+                          className="w-full h-full object-cover"
+                          style={{ imageRendering: "pixelated" }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  {/* Custom Avatar Images */}
+                  <div className="text-xs text-slate-400">{t({ ko: "커스텀 프로필", en: "Custom Profile", ja: "カスタムプロフィール", zh: "自定义头像" })}</div>
+                  <div className="grid grid-cols-4 gap-1 p-2 bg-slate-700 rounded-lg">
+                    {["/avatars/ceo-1.jpg", "/avatars/ceo-2.jpg", "/avatars/ceo-3.jpg", "/avatars/ceo-4.jpg", "/avatars/ceo-5.jpg", "/avatars/ceo-6.jpg", "/avatars/ceo-7.jpg", "/avatars/ceo-8.jpg", "/avatars/ceo-9.jpg", "/avatars/ceo-10.jpg", "/avatars/ceo-11.jpg", "/avatars/ceo-12.jpg", "/avatars/ceo-13.jpg", "/avatars/ceo-14.jpg", "/avatars/ceo-15.jpg", "/avatars/ceo-16.jpg", "/avatars/ceo-17.jpg", "/avatars/ceo-18.jpg"].map((url) => (
+                      <button
+                        key={url}
+                        onClick={() => {
+                          setSelectedAvatarUrl(url);
+                        }}
+                        className={`w-10 h-10 rounded overflow-hidden border-2 transition-all ${
+                          selectedAvatarUrl === url
+                            ? "border-blue-500 scale-110"
+                            : "border-transparent hover:border-slate-500"
+                        }`}
+                      >
+                        <img
+                          src={url}
+                          alt="Custom avatar"
+                          className="w-full h-full object-cover"
+                          style={{ objectPosition: "top" }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      disabled={savingAvatar || (selectedSpriteId === null && !selectedAvatarUrl)}
+                      onClick={async () => {
+                        setSavingAvatar(true);
+                        try {
+                          await api.updateAgent(agent.id, {
+                            sprite_id: selectedAvatarUrl ? null : selectedSpriteId,
+                            avatar_url: selectedAvatarUrl || null,
+                          });
+                          onAgentUpdated?.();
+                          setEditingAvatar(false);
+                        } catch (e) {
+                          console.error("Failed to update avatar:", e);
+                        } finally {
+                          setSavingAvatar(false);
+                        }
+                      }}
+                      className="text-xs px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded disabled:opacity-50"
+                    >
+                      {savingAvatar ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditingAvatar(false);
+                        setSelectedSpriteId(agent.sprite_id ?? null);
+                        setSelectedAvatarUrl(agent.avatar_url ?? "");
+                      }}
+                      className="text-xs px-2 py-1 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded"
+                    >
+                      {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setEditingAvatar(true)}
+                  className="relative"
+                  title={t({ ko: "클릭하여 아바타 변경", en: "Click to change avatar", ja: "クリックしてアバターを変更", zh: "点击更改头像" })}
+                >
+                  <AgentAvatar
+                    agent={agent}
+                    agents={agents}
+                    size={128}
+                    rounded="2xl"
+                    className={agent.status === "working" ? "animate-agent-work" : ""}
+                  />
+                  <div className="absolute inset-0 bg-black/50 rounded-2xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <span className="text-white text-xs">✏️</span>
+                  </div>
+                </button>
+              )}
               <div
                 className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-800 ${
                   agent.status === "working"
@@ -336,16 +443,121 @@ export default function AgentDetail({
 
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white">
-                  {locale === "ko" ? agent.name_ko ?? agent.name : agent.name ?? agent.name_ko}
-                </h2>
+                {editingName ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={selectedName}
+                      onChange={(e) => setSelectedName(e.target.value)}
+                      placeholder={t({ ko: "영문 이름", en: "English name", ja: "英語名", zh: "英文名" })}
+                      className="bg-slate-700 text-white text-sm rounded px-2 py-1 border border-slate-600 focus:outline-none focus:border-blue-500 w-24"
+                    />
+                    <input
+                      type="text"
+                      value={selectedNameKo}
+                      onChange={(e) => setSelectedNameKo(e.target.value)}
+                      placeholder={t({ ko: "한글 이름", en: "Korean name", ja: "韓国語名", zh: "韩文名" })}
+                      className="bg-slate-700 text-white text-sm rounded px-2 py-1 border border-slate-600 focus:outline-none focus:border-blue-500 w-24"
+                    />
+                    <button
+                      disabled={savingName || !selectedName.trim()}
+                      onClick={async () => {
+                        setSavingName(true);
+                        try {
+                          await api.updateAgent(agent.id, {
+                            name: selectedName.trim(),
+                            name_ko: selectedNameKo.trim() || null,
+                          });
+                          onAgentUpdated?.();
+                          setEditingName(false);
+                        } catch (e) {
+                          console.error("Failed to update name:", e);
+                        } finally {
+                          setSavingName(false);
+                        }
+                      }}
+                      className="text-xs px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
+                    >
+                      {savingName ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditingName(false);
+                        setSelectedName(agent.name);
+                        setSelectedNameKo(agent.name_ko ?? "");
+                      }}
+                      className="text-xs px-2 py-1 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
+                    >
+                      {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setEditingName(true)}
+                    className="flex items-center gap-1 group"
+                    title={t({ ko: "클릭하여 이름 변경", en: "Click to rename", ja: "クリックして名前を変更", zh: "点击更改名称" })}
+                  >
+                    <h2 className="text-lg font-bold text-white group-hover:text-blue-300 transition-colors">
+                      {locale === "ko" ? agent.name_ko ?? agent.name : agent.name ?? agent.name_ko}
+                    </h2>
+                    <span className="text-xs text-slate-500 group-hover:text-slate-300 transition-colors">✏️</span>
+                  </button>
+                )}
                 <span className={`text-xs px-1.5 py-0.5 rounded ${statusCfg.bg} ${statusCfg.color}`}>
                   {statusLabel(statusCfg.label, t)}
                 </span>
               </div>
-              <div className="text-sm text-slate-400 mt-0.5">
+              <div className="text-sm text-slate-400 mt-0.5 flex items-center gap-1">
                 {department?.icon} {department ? (locale === "ko" ? department.name_ko : department.name) : ""} ·{" "}
-                {roleLabel(agent.role, t)}
+                {editingRole ? (
+                  <>
+                    <select
+                      value={selectedRole}
+                      onChange={(e) => setSelectedRole(e.target.value as Agent["role"])}
+                      className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
+                    >
+                      <option value="team_leader">{t({ ko: "팀장", en: "Team Leader", ja: "チームリーダー", zh: "组长" })}</option>
+                      <option value="senior">{t({ ko: "시니어", en: "Senior", ja: "シニア", zh: "高级" })}</option>
+                      <option value="junior">{t({ ko: "주니어", en: "Junior", ja: "ジュニア", zh: "初级" })}</option>
+                      <option value="intern">{t({ ko: "인턴", en: "Intern", ja: "インターン", zh: "实习生" })}</option>
+                    </select>
+                    <button
+                      disabled={savingRole}
+                      onClick={async () => {
+                        setSavingRole(true);
+                        try {
+                          await api.updateAgent(agent.id, { role: selectedRole });
+                          onAgentUpdated?.();
+                          setEditingRole(false);
+                        } catch (e) {
+                          console.error("Failed to update role:", e);
+                        } finally {
+                          setSavingRole(false);
+                        }
+                      }}
+                      className="text-xs px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded disabled:opacity-50"
+                    >
+                      {savingRole ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditingRole(false);
+                        setSelectedRole(agent.role);
+                      }}
+                      className="text-xs px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded"
+                    >
+                      {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    onClick={() => setEditingRole(true)}
+                    className="hover:text-slate-200 transition-colors"
+                    title={t({ ko: "역할 변경", en: "Change role", ja: "役割を変更", zh: "更改角色" })}
+                  >
+                    {roleLabel(agent.role, t)} ✏️
+                  </button>
+                )}
               </div>
               <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                 {editingCli ? (

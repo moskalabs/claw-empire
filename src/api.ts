@@ -314,7 +314,7 @@ export async function getMeetingPresence(): Promise<MeetingPresence[]> {
 
 export async function updateAgent(
   id: string,
-  data: Partial<Pick<Agent, 'status' | 'current_task_id' | 'department_id' | 'role' | 'cli_provider' | 'oauth_account_id' | 'api_provider_id' | 'api_model' | 'personality'>>,
+  data: Partial<Pick<Agent, 'name' | 'name_ko' | 'avatar_emoji' | 'sprite_id' | 'avatar_url' | 'status' | 'current_task_id' | 'department_id' | 'role' | 'cli_provider' | 'oauth_account_id' | 'api_provider_id' | 'api_model' | 'personality'>>,
 ): Promise<void> {
   await patch(`/api/agents/${id}`, data);
 }

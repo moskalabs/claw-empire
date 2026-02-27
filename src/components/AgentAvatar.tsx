@@ -40,11 +40,31 @@ export default function AgentAvatar({
   rounded = 'full',
 }: AgentAvatarProps) {
   const map = spriteMap ?? (agents ? buildSpriteMap(agents) : new Map());
-  const spriteNum = agent ? map.get(agent.id) : undefined;
+  // Use custom sprite_id if set, otherwise fall back to auto-assigned
+  const spriteNum = agent?.sprite_id ?? (agent ? map.get(agent.id) : undefined);
 
   const roundedClass = rounded === 'full' ? 'rounded-full' : rounded === 'xl' ? 'rounded-xl' : 'rounded-2xl';
 
+  // Custom avatar_url takes priority
+  if (agent?.avatar_url) {
+    return (
+      <div
+        className={`${roundedClass} overflow-hidden bg-gray-700 flex-shrink-0 ${className}`}
+        style={{ width: size, height: size }}
+      >
+        <img
+          src={agent.avatar_url}
+          alt={agent?.name ?? ''}
+          className="w-full h-full object-cover"
+          style={{ objectPosition: 'top' }}
+        />
+      </div>
+    );
+  }
+
   if (spriteNum) {
+    // Custom sprites (13+) show as photos with face focus, pixel sprites (1-12) use pixelated rendering
+    const isCustom = spriteNum >= 13;
     return (
       <div
         className={`${roundedClass} overflow-hidden bg-gray-700 flex-shrink-0 ${className}`}
@@ -54,7 +74,10 @@ export default function AgentAvatar({
           src={`/sprites/${spriteNum}-D-1.png`}
           alt={agent?.name ?? ''}
           className="w-full h-full object-cover"
-          style={{ imageRendering: 'pixelated' }}
+          style={{ 
+            imageRendering: isCustom ? 'auto' : 'pixelated',
+            objectPosition: isCustom ? 'top' : 'center'
+          }}
         />
       </div>
     );

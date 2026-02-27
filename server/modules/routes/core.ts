@@ -2299,7 +2299,7 @@ app.patch("/api/agents/:id", (req, res) => {
   const allowedFields = [
     "name", "name_ko", "department_id", "role", "cli_provider",
     "oauth_account_id", "api_provider_id", "api_model",
-    "avatar_emoji", "personality", "status", "current_task_id",
+    "avatar_emoji", "sprite_id", "avatar_url", "personality", "status", "current_task_id",
   ];
 
   const updates: string[] = [];

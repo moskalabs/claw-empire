@@ -159,15 +159,15 @@ function findScrollContainer(start: HTMLElement | null, axis: ScrollAxis): HTMLE
 /* ================================================================== */
 
 const MIN_OFFICE_W = 360;
-const CEO_ZONE_H = 110;
+const CEO_ZONE_H = 160;
 const HALLWAY_H = 32;
-const TARGET_CHAR_H = 52;
+const TARGET_CHAR_H = 110;
 const MINI_CHAR_H = 28;
 const CEO_SIZE = 44;
 const DESK_W = 48;
 const DESK_H = 26;
-const SLOT_W = 100;
-const SLOT_H = 120;
+const SLOT_W = 120;
+const SLOT_H = 160;
 const COLS_PER_ROW = 3;
 const ROOM_PAD = 16;
 const TILE = 20;
@@ -783,7 +783,7 @@ function drawRoomAtmosphere(
   accent: number,
 ): void {
   const g = new Graphics();
-  const topPanelH = Math.max(20, Math.min(34, h * 0.22));
+  const topPanelH = Math.max(20, Math.min(50, h * 0.28));
   drawBandGradient(
     g,
     x + 1,
@@ -1800,10 +1800,10 @@ export default function OfficeView({
     const ceoTheme = customThemes?.ceoOffice ?? DEFAULT_CEO_THEME;
     const breakTheme = customThemes?.breakRoom ?? DEFAULT_BREAK_THEME;
 
-    // Assign unique sprite numbers to each agent (1-12, no duplicates)
+    // Assign unique sprite numbers to each agent (use custom sprite_id if set, otherwise auto-assign 1-12)
     const spriteMap = new Map<string, number>();
     const allAgents = [...agents].sort((a, b) => a.id.localeCompare(b.id)); // stable order
-    allAgents.forEach((a, i) => spriteMap.set(a.id, (i % 12) + 1));
+    allAgents.forEach((a, i) => spriteMap.set(a.id, a.sprite_id ?? ((i % 12) + 1)));
     spriteMapRef.current = spriteMap;
 
     // Measure container width for responsive layout
@@ -2007,22 +2007,22 @@ export default function OfficeView({
       },
     ];
     stats.forEach((s, i) => {
-      const sx = OFFICE_W - 340 + i * 82, sy = 12;
+      const sx = OFFICE_W - 420 + i * 102, sy = 10;
       const sg = new Graphics();
-      sg.roundRect(sx, sy, 74, 26, 4).fill({ color: 0xfff4d8, alpha: 0.85 });
-      sg.roundRect(sx, sy, 74, 26, 4).stroke({ width: 1, color: 0xe8c870, alpha: 0.5 });
+      sg.roundRect(sx, sy, 96, 40, 5).fill({ color: 0xfff4d8, alpha: 0.9 });
+      sg.roundRect(sx, sy, 96, 40, 5).stroke({ width: 1.5, color: 0xe8c870, alpha: 0.6 });
       ceoLayer.addChild(sg);
-      const ti = new Text({ text: s.icon, style: new TextStyle({ fontSize: 10 }) });
-      ti.position.set(sx + 4, sy + 4);
+      const ti = new Text({ text: s.icon, style: new TextStyle({ fontSize: 18 }) });
+      ti.position.set(sx + 5, sy + 8);
       ceoLayer.addChild(ti);
       ceoLayer.addChild(Object.assign(new Text({
         text: s.label,
-        style: new TextStyle({ fontSize: 7, fill: 0x8b7040, fontFamily: "monospace" }),
-      }), { x: sx + 18, y: sy + 2 }));
+        style: new TextStyle({ fontSize: 12, fill: 0x5a4020, fontFamily: "monospace", fontWeight: "bold" }),
+      }), { x: sx + 28, y: sy + 4 }));
       ceoLayer.addChild(Object.assign(new Text({
         text: s.val,
-        style: new TextStyle({ fontSize: 10, fill: 0x5a4020, fontWeight: "bold", fontFamily: "monospace" }),
-      }), { x: sx + 18, y: sy + 13 }));
+        style: new TextStyle({ fontSize: 16, fill: 0x3a2010, fontWeight: "bold", fontFamily: "monospace" }),
+      }), { x: sx + 28, y: sy + 20 }));
     });
 
     // Keyboard hint
@@ -2839,7 +2839,7 @@ export default function OfficeView({
       // Load all textures once
       const textures: Record<string, Texture> = {};
       const loads: Promise<void>[] = [];
-      for (let i = 1; i <= 12; i++) {
+      for (let i = 1; i <= 20; i++) {
         for (const f of [1, 2, 3]) {
           const key = `${i}-D-${f}`;
           loads.push(Assets.load<Texture>(`/sprites/${key}.png`).then(t => { textures[key] = t; }).catch(() => {}));
