@@ -1,15 +1,11 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
-import type { Agent, Task, Department, SubTask } from "../types";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { OAuthStatus } from "../api";
 import * as api from "../api";
-import type { OAuthStatus, OAuthAccountInfo } from "../api";
+import { localeName, useI18n } from "../i18n";
+import type { Agent, CliModelInfo, Department, ReasoningLevelOption, SubAgent, SubTask, Task } from "../types";
 import AgentAvatar from "./AgentAvatar";
-
-interface SubAgent {
-  id: string;
-  parentAgentId: string;
-  task: string;
-  status: "working" | "done";
-}
+import AgentDetailTabContent from "./agent-detail/AgentDetailTabContent";
+import { CLI_LABELS, oauthAccountLabel, roleLabel, STATUS_CONFIG, statusLabel } from "./agent-detail/constants";
 
 interface AgentDetailProps {
   agent: Agent;
@@ -26,185 +22,13 @@ interface AgentDetailProps {
   onAgentUpdated?: () => void;
 }
 
-type Locale = "ko" | "en" | "ja" | "zh";
-type TFunction = (messages: Record<Locale, string>) => string;
-
-const LANGUAGE_STORAGE_KEY = "climpire.language";
-const LOCALE_TAGS: Record<Locale, string> = {
-  ko: "ko-KR",
-  en: "en-US",
-  ja: "ja-JP",
-  zh: "zh-CN",
-};
-
-function normalizeLocale(value: string | null | undefined): Locale | null {
-  const code = (value ?? "").toLowerCase();
-  if (code.startsWith("ko")) return "ko";
-  if (code.startsWith("en")) return "en";
-  if (code.startsWith("ja")) return "ja";
-  if (code.startsWith("zh")) return "zh";
-  return null;
-}
-
-function detectLocale(): Locale {
-  if (typeof window === "undefined") return "en";
-  return (
-    normalizeLocale(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)) ??
-    normalizeLocale(window.navigator.language) ??
-    "en"
-  );
-}
-
-function useI18n(preferredLocale?: string) {
-  const [locale, setLocale] = useState<Locale>(
-    () => normalizeLocale(preferredLocale) ?? detectLocale()
-  );
-
-  useEffect(() => {
-    const preferred = normalizeLocale(preferredLocale);
-    if (preferred) setLocale(preferred);
-  }, [preferredLocale]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const sync = () => {
-      setLocale(normalizeLocale(preferredLocale) ?? detectLocale());
-    };
-    window.addEventListener("storage", sync);
-    window.addEventListener("climpire-language-change", sync as EventListener);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener(
-        "climpire-language-change",
-        sync as EventListener
-      );
-    };
-  }, [preferredLocale]);
-
-  const t = useCallback(
-    (messages: Record<Locale, string>) => messages[locale] ?? messages.en,
-    [locale]
-  );
-
-  return { locale, localeTag: LOCALE_TAGS[locale], t };
-}
-
-function roleLabel(role: string, t: TFunction) {
-  switch (role) {
-    case "team_leader":
-      return t({ ko: "?�??, en: "Team Leader", ja: "?�ー?�リ?��???, zh: "组长" });
-    case "senior":
-      return t({ ko: "?�니??, en: "Senior", ja: "?�ニ??, zh: "高级" });
-    case "junior":
-      return t({ ko: "주니??, en: "Junior", ja: "?�ュ?�ア", zh: "?�级" });
-    case "intern":
-      return t({ ko: "?�턴", en: "Intern", ja: "?�ン?�ー??, zh: "实习?? });
-    default:
-      return role;
-  }
-}
-
-function hashSubAgentId(value: string): number {
-  let hash = 0;
-  for (let i = 0; i < value.length; i++) {
-    hash = ((hash << 5) - hash + value.charCodeAt(i)) | 0;
-  }
-  return Math.abs(hash);
-}
-
-function getSubAgentSpriteNum(subAgentId: string): number {
-  return (hashSubAgentId(`${subAgentId}:clone`) % 12) + 1;
-}
-
-const STATUS_CONFIG: Record<
-  string,
-  { label: string; color: string; bg: string }
-> = {
-  idle: { label: "idle", color: "text-green-400", bg: "bg-green-500/20" },
-  working: { label: "working", color: "text-blue-400", bg: "bg-blue-500/20" },
-  break: { label: "break", color: "text-yellow-400", bg: "bg-yellow-500/20" },
-  offline: {
-    label: "offline",
-    color: "text-slate-400",
-    bg: "bg-slate-500/20",
-  },
-};
-
-const CLI_LABELS: Record<string, string> = {
-  claude: "Claude Code",
-  codex: "Codex CLI",
-  gemini: "Gemini CLI",
-  opencode: "OpenCode",
-  copilot: "GitHub Copilot",
-  antigravity: "Antigravity",
-  api: "API Provider",
-};
-
-const SUBTASK_STATUS_ICON: Record<string, string> = {
-  pending: '\u23F3',
-  in_progress: '\uD83D\uDD28',
-  done: '\u2705',
-  blocked: '\uD83D\uDEAB',
-};
-
-function oauthAccountLabel(account: OAuthAccountInfo): string {
-  return account.label || account.email || account.id.slice(0, 8);
-}
-
-function statusLabel(status: string, t: TFunction) {
-  switch (status) {
-    case "idle":
-      return t({ ko: "?�기중", en: "Idle", ja: "待機�?, zh: "空闲" });
-    case "working":
-      return t({ ko: "근무�?, en: "Working", ja: "作�?�?, zh: "工作�? });
-    case "break":
-      return t({ ko: "?�식�?, en: "Break", ja: "休憩�?, zh: "休息�? });
-    case "offline":
-      return t({ ko: "?�프?�인", en: "Offline", ja: "?�フ?�イ??, zh: "离线" });
-    default:
-      return status;
-  }
-}
-
-function taskStatusLabel(status: string, t: TFunction) {
-  switch (status) {
-    case "inbox":
-      return t({ ko: "?�신??, en: "Inbox", ja: "?�信�?, zh: "?�件�? });
-    case "planned":
-      return t({ ko: "계획??, en: "Planned", ja: "計画済み", zh: "已�??? });
-    case "in_progress":
-      return t({ ko: "진행 �?, en: "In Progress", ja: "?�行�?, zh: "进行�? });
-    case "review":
-      return t({ ko: "검??, en: "Review", ja: "?�ビ?�ー", zh: "审核" });
-    case "done":
-      return t({ ko: "?�료", en: "Done", ja: "完了", zh: "完成" });
-    case "pending":
-      return t({ ko: "보류", en: "Pending", ja: "保留", zh: "待处?? });
-    case "cancelled":
-      return t({ ko: "취소", en: "Cancelled", ja: "??��?�セ??, zh: "已取�? });
-    default:
-      return status;
-  }
-}
-
-function taskTypeLabel(type: string, t: TFunction) {
-  switch (type) {
-    case "general":
-      return t({ ko: "?�반", en: "General", ja: "一??, zh: "?�用" });
-    case "development":
-      return t({ ko: "개발", en: "Development", ja: "?�発", zh: "开?? });
-    case "design":
-      return t({ ko: "?�자??, en: "Design", ja: "?�ザ?�ン", zh: "设�?" });
-    case "analysis":
-      return t({ ko: "분석", en: "Analysis", ja: "?�析", zh: "?�析" });
-    case "presentation":
-      return t({ ko: "발표", en: "Presentation", ja: "?�レ?�ン", zh: "演示" });
-    case "documentation":
-      return t({ ko: "문서??, en: "Documentation", ja: "?�キ?�メ?�ト", zh: "?�档" });
-    default:
-      return type;
-  }
-}
+const CLI_MODEL_OVERRIDE_PROVIDERS: Agent["cli_provider"][] = ["claude", "codex", "gemini", "opencode"];
+const CODEX_REASONING_FALLBACK_OPTIONS: ReasoningLevelOption[] = [
+  { effort: "low", description: "Faster, lower depth" },
+  { effort: "medium", description: "Balanced default" },
+  { effort: "high", description: "Higher reasoning depth" },
+  { effort: "xhigh", description: "Maximum reasoning depth" },
+];
 
 export default function AgentDetail({
   agent,
@@ -220,57 +44,79 @@ export default function AgentDetail({
   onOpenTerminal,
   onAgentUpdated,
 }: AgentDetailProps) {
-  const { t, locale } = useI18n();
+  const { t, language } = useI18n();
   const [tab, setTab] = useState<"info" | "tasks" | "alba">("info");
-  const [editingName, setEditingName] = useState(false);
-  const [selectedName, setSelectedName] = useState(agent.name);
-  const [selectedNameKo, setSelectedNameKo] = useState(agent.name_ko ?? "");
-  const [savingName, setSavingName] = useState(false);
-  const [editingAvatar, setEditingAvatar] = useState(false);
-  const [selectedEmoji, setSelectedEmoji] = useState(agent.avatar_emoji ?? "?��");
-  const [selectedSpriteId, setSelectedSpriteId] = useState<number | null>(agent.sprite_number ?? null);
-  const [selectedAvatarUrl, setSelectedAvatarUrl] = useState(agent.avatar_url ?? "");
-  const [savingAvatar, setSavingAvatar] = useState(false);
-  const [editingRole, setEditingRole] = useState(false);
-  const [selectedRole, setSelectedRole] = useState(agent.role);
-  const [savingRole, setSavingRole] = useState(false);
   const [editingCli, setEditingCli] = useState(false);
   const [selectedCli, setSelectedCli] = useState(agent.cli_provider);
   const [selectedOAuthAccountId, setSelectedOAuthAccountId] = useState(agent.oauth_account_id ?? "");
   const [selectedApiProviderId, setSelectedApiProviderId] = useState(agent.api_provider_id ?? "");
   const [selectedApiModel, setSelectedApiModel] = useState(agent.api_model ?? "");
+  const [selectedCliModel, setSelectedCliModel] = useState(agent.cli_model ?? "");
+  const [selectedCliReasoningLevel, setSelectedCliReasoningLevel] = useState(agent.cli_reasoning_level ?? "");
   const [savingCli, setSavingCli] = useState(false);
   const [oauthStatus, setOauthStatus] = useState<OAuthStatus | null>(null);
   const [oauthLoading, setOauthLoading] = useState(false);
+  const [cliModels, setCliModels] = useState<Record<string, CliModelInfo[]>>({});
+  const [cliModelsLoading, setCliModelsLoading] = useState(false);
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
-  const agentTasks = tasks.filter((t) => t.assigned_agent_id === agent.id);
 
+  const agentTasks = tasks.filter((task) => task.assigned_agent_id === agent.id);
   const subtasksByTask = useMemo(() => {
-    const map: Record<string, SubTask[]> = {};
-    for (const st of subtasks) {
-      if (!map[st.task_id]) map[st.task_id] = [];
-      map[st.task_id].push(st);
+    const grouped: Record<string, SubTask[]> = {};
+    for (const subtask of subtasks) {
+      if (!grouped[subtask.task_id]) grouped[subtask.task_id] = [];
+      grouped[subtask.task_id].push(subtask);
     }
-    return map;
+    return grouped;
   }, [subtasks]);
-  const agentSubAgents = subAgents.filter(
-    (s) => s.parentAgentId === agent.id
-  );
+  const agentSubAgents = subAgents.filter((subAgent) => subAgent.parentAgentId === agent.id);
   const statusCfg = STATUS_CONFIG[agent.status] ?? STATUS_CONFIG.idle;
-  const doneTasks = agentTasks.filter((t) => t.status === "done").length;
   const oauthProviderKey =
     selectedCli === "copilot" ? "github-copilot" : selectedCli === "antigravity" ? "antigravity" : null;
   const activeOAuthAccounts = useMemo(() => {
     if (!oauthProviderKey || !oauthStatus) return [];
     return (oauthStatus.providers[oauthProviderKey]?.accounts ?? []).filter(
-      (a) => a.active && a.status === "active",
+      (account) => account.active && account.status === "active",
     );
   }, [oauthProviderKey, oauthStatus]);
   const requiresOAuthAccount = selectedCli === "copilot" || selectedCli === "antigravity";
   const requiresApiProvider = selectedCli === "api";
-  const canSaveCli = requiresApiProvider
-    ? false  // API ?�로바이?�는 ?�정 > API ??��?�만 배정
-    : (!requiresOAuthAccount || Boolean(selectedOAuthAccountId));
+  const supportsCliModelOverride = CLI_MODEL_OVERRIDE_PROVIDERS.includes(selectedCli);
+  const selectedCliModelOptions = useMemo(() => cliModels[selectedCli] ?? [], [cliModels, selectedCli]);
+  const selectedCliModelMeta = useMemo(
+    () => selectedCliModelOptions.find((model) => model.slug === selectedCliModel),
+    [selectedCliModelOptions, selectedCliModel],
+  );
+  const codexReasoningOptions = useMemo(() => {
+    if (selectedCli !== "codex") return [];
+    if (selectedCliModelMeta?.reasoningLevels && selectedCliModelMeta.reasoningLevels.length > 0) {
+      return selectedCliModelMeta.reasoningLevels;
+    }
+    return CODEX_REASONING_FALLBACK_OPTIONS;
+  }, [selectedCli, selectedCliModelMeta]);
+  const canSaveCli = requiresApiProvider ? false : !requiresOAuthAccount || Boolean(selectedOAuthAccountId);
+  const getReasoningDescription = useCallback(
+    (effort: string, fallback?: string) => {
+      switch (effort) {
+        case "low":
+          return t({ ko: "빠름, 낮은 깊이", en: "Faster, lower depth", ja: "高速・浅い推論", zh: "更快，较浅推理" });
+        case "medium":
+          return t({ ko: "균형 기본값", en: "Balanced default", ja: "バランス既定", zh: "均衡默认" });
+        case "high":
+          return t({ ko: "높은 추론 깊이", en: "Higher reasoning depth", ja: "高い推論深度", zh: "更高推理深度" });
+        case "xhigh":
+          return t({
+            ko: "최대 추론 깊이",
+            en: "Maximum reasoning depth",
+            ja: "最大推論深度",
+            zh: "最高推理深度",
+          });
+        default:
+          return fallback || "";
+      }
+    },
+    [t],
+  );
 
   const xpLevel = Math.floor(agent.stats_xp / 100) + 1;
   const xpProgress = agent.stats_xp % 100;
@@ -280,16 +126,46 @@ export default function AgentDetail({
     setSelectedOAuthAccountId(agent.oauth_account_id ?? "");
     setSelectedApiProviderId(agent.api_provider_id ?? "");
     setSelectedApiModel(agent.api_model ?? "");
-  }, [agent.id, agent.cli_provider, agent.oauth_account_id, agent.api_provider_id, agent.api_model]);
+    setSelectedCliModel(agent.cli_model ?? "");
+    setSelectedCliReasoningLevel(agent.cli_reasoning_level ?? "");
+  }, [
+    agent.id,
+    agent.cli_provider,
+    agent.oauth_account_id,
+    agent.api_provider_id,
+    agent.api_model,
+    agent.cli_model,
+    agent.cli_reasoning_level,
+  ]);
 
   useEffect(() => {
     if (!editingCli || !requiresOAuthAccount) return;
     setOauthLoading(true);
-    api.getOAuthStatus()
+    api
+      .getOAuthStatus()
       .then(setOauthStatus)
       .catch((err) => console.error("Failed to load OAuth status:", err))
       .finally(() => setOauthLoading(false));
   }, [editingCli, requiresOAuthAccount]);
+
+  useEffect(() => {
+    if (!editingCli || !supportsCliModelOverride || Object.keys(cliModels).length > 0) return;
+    let cancelled = false;
+    setCliModelsLoading(true);
+    api
+      .getCliModels()
+      .then((models) => {
+        if (cancelled) return;
+        setCliModels(models);
+      })
+      .catch((err) => console.error("Failed to load CLI models:", err))
+      .finally(() => {
+        if (!cancelled) setCliModelsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [editingCli, supportsCliModelOverride, cliModels]);
 
   useEffect(() => {
     if (!requiresOAuthAccount) {
@@ -297,406 +173,430 @@ export default function AgentDetail({
       return;
     }
     if (activeOAuthAccounts.length === 0) return;
-    if (!selectedOAuthAccountId || !activeOAuthAccounts.some((a) => a.id === selectedOAuthAccountId)) {
+    if (!selectedOAuthAccountId || !activeOAuthAccounts.some((account) => account.id === selectedOAuthAccountId)) {
       setSelectedOAuthAccountId(activeOAuthAccounts[0].id);
     }
   }, [requiresOAuthAccount, activeOAuthAccounts, selectedOAuthAccountId]);
 
-  // API ?�로바이?�는 ?�정 > API ??��?�만 배정?��?�?별도 로딩 불필??
+  useEffect(() => {
+    if (!supportsCliModelOverride && selectedCliModel) {
+      setSelectedCliModel("");
+    }
+  }, [supportsCliModelOverride, selectedCliModel]);
+
+  useEffect(() => {
+    if (selectedCli !== "codex" && selectedCliReasoningLevel) {
+      setSelectedCliReasoningLevel("");
+      return;
+    }
+    if (selectedCli === "codex" && selectedCliReasoningLevel) {
+      const isValid = codexReasoningOptions.some((level) => level.effort === selectedCliReasoningLevel);
+      if (!isValid) setSelectedCliReasoningLevel("");
+    }
+  }, [selectedCli, selectedCliReasoningLevel, codexReasoningOptions]);
+
+  const handleSaveCli = useCallback(async () => {
+    setSavingCli(true);
+    try {
+      await api.updateAgent(agent.id, {
+        cli_provider: selectedCli,
+        oauth_account_id: requiresOAuthAccount ? selectedOAuthAccountId || null : null,
+        api_provider_id: requiresApiProvider ? selectedApiProviderId || null : null,
+        api_model: requiresApiProvider ? selectedApiModel || null : null,
+        cli_model: supportsCliModelOverride ? selectedCliModel || null : null,
+        cli_reasoning_level: selectedCli === "codex" ? selectedCliReasoningLevel || null : null,
+      });
+      onAgentUpdated?.();
+      setEditingCli(false);
+    } catch (error) {
+      console.error("Failed to update CLI:", error);
+    } finally {
+      setSavingCli(false);
+    }
+  }, [
+    agent.id,
+    selectedCli,
+    requiresOAuthAccount,
+    selectedOAuthAccountId,
+    requiresApiProvider,
+    selectedApiProviderId,
+    selectedApiModel,
+    supportsCliModelOverride,
+    selectedCliModel,
+    selectedCliReasoningLevel,
+    onAgentUpdated,
+  ]);
+
+  const handleCancelCliEdit = useCallback(() => {
+    setEditingCli(false);
+    setSelectedCli(agent.cli_provider);
+    setSelectedOAuthAccountId(agent.oauth_account_id ?? "");
+    setSelectedApiProviderId(agent.api_provider_id ?? "");
+    setSelectedApiModel(agent.api_model ?? "");
+    setSelectedCliModel(agent.cli_model ?? "");
+    setSelectedCliReasoningLevel(agent.cli_reasoning_level ?? "");
+  }, [
+    agent.cli_provider,
+    agent.oauth_account_id,
+    agent.api_provider_id,
+    agent.api_model,
+    agent.cli_model,
+    agent.cli_reasoning_level,
+  ]);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="w-[calc(100vw-1.5rem)] max-w-[480px] max-h-[85vh] overflow-hidden rounded-2xl border border-slate-700 bg-slate-800 shadow-2xl">
-        {/* Header */}
         <div
           className="relative px-6 py-5 border-b border-slate-700"
           style={{
-            background: department
-              ? `linear-gradient(135deg, ${department.color}22, transparent)`
-              : undefined,
+            background: department ? `linear-gradient(135deg, ${department.color}22, transparent)` : undefined,
           }}
         >
           <button
             onClick={onClose}
             className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-700/50 hover:bg-slate-600 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
           >
-            ??          </button>
+            ✕
+          </button>
 
           <div className="flex items-center gap-4">
-            {/* Avatar */}
-            <div className="relative group">
-              {editingAvatar ? (
-                <div className="flex flex-col items-center gap-2">
-                  {/* Sprite Grid */}
-                  <div className="grid grid-cols-4 gap-1 p-2 bg-slate-700 rounded-lg">
-                    {Array.from({ length: 15 }, (_, i) => i + 1).map((num) => (
-                      <button
-                        key={num}
-                        onClick={() => {
-                          setSelectedSpriteId(num);
-                          setSelectedAvatarUrl("");
-                        }}
-                        className={`w-10 h-10 rounded overflow-hidden border-2 transition-all ${
-                          selectedSpriteId === num && !selectedAvatarUrl
-                            ? "border-blue-500 scale-110"
-                            : "border-transparent hover:border-slate-500"
-                        }`}
-                      >
-                        <img
-                          src={`/sprites/${num}-D-1.png`}
-                          alt={`Sprite ${num}`}
-                          className="w-full h-full object-cover"
-                          style={{ imageRendering: "pixelated" }}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                  {/* Custom Avatar Images */}
-                  <div className="text-xs text-slate-400">{t({ ko: "커스?� ?�로??, en: "Custom Profile", ja: "?�ス?�ム?�ロ?�ィ?�ル", zh: "?�定义头?? })}</div>
-                  <div className="grid grid-cols-4 gap-1 p-2 bg-slate-700 rounded-lg">
-                    {["/avatars/ceo-1.jpg", "/avatars/ceo-2.jpg", "/avatars/ceo-3.jpg", "/avatars/ceo-4.jpg", "/avatars/ceo-5.jpg", "/avatars/ceo-6.jpg", "/avatars/ceo-7.jpg", "/avatars/ceo-8.jpg", "/avatars/ceo-9.jpg", "/avatars/ceo-10.jpg", "/avatars/ceo-11.jpg", "/avatars/ceo-12.jpg", "/avatars/ceo-13.jpg", "/avatars/ceo-14.jpg", "/avatars/ceo-15.jpg", "/avatars/ceo-16.jpg", "/avatars/ceo-17.jpg", "/avatars/ceo-18.jpg"].map((url) => (
-                      <button
-                        key={url}
-                        onClick={() => {
-                          setSelectedAvatarUrl(url);
-                        }}
-                        className={`w-10 h-10 rounded overflow-hidden border-2 transition-all ${
-                          selectedAvatarUrl === url
-                            ? "border-blue-500 scale-110"
-                            : "border-transparent hover:border-slate-500"
-                        }`}
-                      >
-                        <img
-                          src={url}
-                          alt="Custom avatar"
-                          className="w-full h-full object-cover"
-                          style={{ objectPosition: "top" }}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex gap-1">
-                    <button
-                      disabled={savingAvatar || (selectedSpriteId === null && !selectedAvatarUrl)}
-                      onClick={async () => {
-                        setSavingAvatar(true);
-                        try {
-                          await api.updateAgent(agent.id, {
-                            sprite_number: selectedAvatarUrl ? null : selectedSpriteId,
-                            avatar_url: selectedAvatarUrl || null,
-                          });
-                          onAgentUpdated?.();
-                          setEditingAvatar(false);
-                        } catch (e) {
-                          console.error("Failed to update avatar:", e);
-                        } finally {
-                          setSavingAvatar(false);
-                        }
-                      }}
-                      className="text-xs px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded disabled:opacity-50"
-                    >
-                      {savingAvatar ? "..." : t({ ko: "?�??, en: "Save", ja: "保存", zh: "保存" })}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setEditingAvatar(false);
-                        setSelectedSpriteId(agent.sprite_number ?? null);
-                        setSelectedAvatarUrl(agent.avatar_url ?? "");
-                      }}
-                      className="text-xs px-2 py-1 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded"
-                    >
-                      {t({ ko: "취소", en: "Cancel", ja: "??��?�セ??, zh: "?�消" })}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  onClick={() => setEditingAvatar(true)}
-                  className="relative"
-                  title={t({ ko: "?�릭?�여 ?�바?� 변�?, en: "Click to change avatar", ja: "??��?�ク?�て?�バ?�ー?�変??, zh: "?�击?�改头像" })}
-                >
-                  <AgentAvatar
-                    agent={agent}
-                    agents={agents}
-                    size={128}
-                    rounded="2xl"
-                    className={agent.status === "working" ? "animate-agent-work" : ""}
-                  />
-                  <div className="absolute inset-0 bg-black/50 rounded-2xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                    <span className="text-white text-xs">?�️</span>
-                  </div>
-                </button>
-              )}
+            <div className="relative">
+              <AgentAvatar
+                agent={agent}
+                agents={agents}
+                size={64}
+                rounded="2xl"
+                className={agent.status === "working" ? "animate-agent-work" : ""}
+              />
               <div
                 className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-800 ${
                   agent.status === "working"
                     ? "bg-blue-500"
                     : agent.status === "idle"
-                    ? "bg-green-500"
-                    : agent.status === "break"
-                    ? "bg-yellow-500"
-                    : "bg-slate-500"
+                      ? "bg-green-500"
+                      : agent.status === "break"
+                        ? "bg-yellow-500"
+                        : "bg-slate-500"
                 }`}
               />
             </div>
 
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                {editingName ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={selectedName}
-                      onChange={(e) => setSelectedName(e.target.value)}
-                      placeholder={t({ ko: "?�문 ?�름", en: "English name", ja: "?�語??, zh: "?�文?? })}
-                      className="bg-slate-700 text-white text-sm rounded px-2 py-1 border border-slate-600 focus:outline-none focus:border-blue-500 w-24"
-                    />
-                    <input
-                      type="text"
-                      value={selectedNameKo}
-                      onChange={(e) => setSelectedNameKo(e.target.value)}
-                      placeholder={t({ ko: "?��? ?�름", en: "Korean name", ja: "?�国語名", zh: "?�文?? })}
-                      className="bg-slate-700 text-white text-sm rounded px-2 py-1 border border-slate-600 focus:outline-none focus:border-blue-500 w-24"
-                    />
-                    <button
-                      disabled={savingName || !selectedName.trim()}
-                      onClick={async () => {
-                        setSavingName(true);
-                        try {
-                          await api.updateAgent(agent.id, {
-                            name: selectedName.trim(),
-                            name_ko: selectedNameKo.trim() || null,
-                          });
-                          onAgentUpdated?.();
-                          setEditingName(false);
-                        } catch (e) {
-                          console.error("Failed to update name:", e);
-                        } finally {
-                          setSavingName(false);
-                        }
-                      }}
-                      className="text-xs px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
-                    >
-                      {savingName ? "..." : t({ ko: "?�??, en: "Save", ja: "保存", zh: "保存" })}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setEditingName(false);
-                        setSelectedName(agent.name);
-                        setSelectedNameKo(agent.name_ko ?? "");
-                      }}
-                      className="text-xs px-2 py-1 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
-                    >
-                      {t({ ko: "취소", en: "Cancel", ja: "??��?�セ??, zh: "?�消" })}
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => setEditingName(true)}
-                    className="flex items-center gap-1 group"
-                    title={t({ ko: "?�릭?�여 ?�름 변�?, en: "Click to rename", ja: "??��?�ク?�て?�前?�変??, zh: "?�击?�改?�称" })}
-                  >
-                    <h2 className="text-lg font-bold text-white group-hover:text-blue-300 transition-colors">
-                      {locale === "ko" ? agent.name_ko ?? agent.name : agent.name ?? agent.name_ko}
-                    </h2>
-                    <span className="text-xs text-slate-500 group-hover:text-slate-300 transition-colors">?�️</span>
-                  </button>
-                )}
+                <h2 className="text-lg font-bold text-white">{localeName(language, agent)}</h2>
                 <span className={`text-xs px-1.5 py-0.5 rounded ${statusCfg.bg} ${statusCfg.color}`}>
                   {statusLabel(statusCfg.label, t)}
                 </span>
               </div>
-              <div className="text-sm text-slate-400 mt-0.5 flex items-center gap-1">
-                {department?.icon} {department ? (locale === "ko" ? department.name_ko : department.name) : ""} ·{" "}
-                {editingRole ? (
-                  <>
-                    <select
-                      value={selectedRole}
-                      onChange={(e) => setSelectedRole(e.target.value as Agent["role"])}
-                      className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="team_leader">{t({ ko: "?�??, en: "Team Leader", ja: "?�ー?�リ?��???, zh: "组长" })}</option>
-                      <option value="senior">{t({ ko: "?�니??, en: "Senior", ja: "?�ニ??, zh: "高级" })}</option>
-                      <option value="junior">{t({ ko: "주니??, en: "Junior", ja: "?�ュ?�ア", zh: "?�级" })}</option>
-                      <option value="intern">{t({ ko: "?�턴", en: "Intern", ja: "?�ン?�ー??, zh: "实习?? })}</option>
-                    </select>
-                    <button
-                      disabled={savingRole}
-                      onClick={async () => {
-                        setSavingRole(true);
-                        try {
-                          await api.updateAgent(agent.id, { role: selectedRole });
-                          onAgentUpdated?.();
-                          setEditingRole(false);
-                        } catch (e) {
-                          console.error("Failed to update role:", e);
-                        } finally {
-                          setSavingRole(false);
-                        }
-                      }}
-                      className="text-xs px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded disabled:opacity-50"
-                    >
-                      {savingRole ? "..." : t({ ko: "?�??, en: "Save", ja: "保存", zh: "保存" })}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setEditingRole(false);
-                        setSelectedRole(agent.role);
-                      }}
-                      className="text-xs px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded"
-                    >
-                      {t({ ko: "취소", en: "Cancel", ja: "??��?�セ??, zh: "?�消" })}
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    onClick={() => setEditingRole(true)}
-                    className="hover:text-slate-200 transition-colors"
-                    title={t({ ko: "??�� 변�?, en: "Change role", ja: "役割?�変??, zh: "?�改角色" })}
-                  >
-                    {roleLabel(agent.role, t)} ?�️
-                  </button>
-                )}
+              <div className="text-sm text-slate-400 mt-0.5">
+                {department?.icon} {department ? localeName(language, department) : ""} · {roleLabel(agent.role, t)}
               </div>
-              <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+              <div className="text-xs text-slate-500 mt-0.5">
                 {editingCli ? (
-                  <>
-                    <span>?��</span>
-                    <select
-                      value={selectedCli}
-                      onChange={(e) => setSelectedCli(e.target.value as Agent["cli_provider"])}
-                      className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
-                    >
-                      {Object.entries(CLI_LABELS).map(([key, label]) => (
-                        <option key={key} value={key}>{label}</option>
-                      ))}
-                    </select>
-                    {requiresOAuthAccount && (
-                      oauthLoading ? (
-                        <span className="text-[10px] text-slate-400">
-                          {t({ ko: "계정 로딩...", en: "Loading accounts...", ja: "?�カ?�ン?�読?�込?�中...", zh: "正在?�载�?��..." })}
-                        </span>
-                      ) : activeOAuthAccounts.length > 0 ? (
+                  selectedCli === "codex" ? (
+                    <div className="space-y-1">
+                      <div className="flex w-full min-w-0 items-center gap-1 pb-0.5">
+                        <span className="shrink-0">🔧</span>
                         <select
-                          value={selectedOAuthAccountId}
-                          onChange={(e) => setSelectedOAuthAccountId(e.target.value)}
-                          className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500 max-w-[170px]"
+                          value={selectedCli}
+                          onChange={(event) => {
+                            setSelectedCli(event.target.value as Agent["cli_provider"]);
+                            setSelectedCliModel("");
+                            setSelectedCliReasoningLevel("");
+                          }}
+                          className="w-[94px] shrink-0 bg-slate-700 text-slate-200 text-xs rounded px-1 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
                         >
-                          {activeOAuthAccounts.map((acc) => (
-                            <option key={acc.id} value={acc.id}>
-                              {oauthAccountLabel(acc)}
+                          {Object.entries(CLI_LABELS).map(([key, label]) => (
+                            <option key={key} value={key}>
+                              {label}
                             </option>
                           ))}
                         </select>
-                      ) : (
-                        <span className="text-[10px] text-amber-300">
+                        {cliModelsLoading ? (
+                          <span className="text-[10px] text-slate-400">
+                            {t({
+                              ko: "모델 로딩...",
+                              en: "Loading models...",
+                              ja: "モデル読み込み中...",
+                              zh: "正在加载模型...",
+                            })}
+                          </span>
+                        ) : selectedCliModelOptions.length > 0 ? (
+                          <>
+                            <select
+                              value={selectedCliModel}
+                              onChange={(event) => {
+                                const nextModel = event.target.value;
+                                setSelectedCliModel(nextModel);
+                                const nextMeta = selectedCliModelOptions.find((model) => model.slug === nextModel);
+                                setSelectedCliReasoningLevel(nextMeta?.defaultReasoningLevel || "");
+                              }}
+                              className="w-0 min-w-0 flex-1 bg-slate-700 text-slate-200 text-xs rounded px-1 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
+                            >
+                              <option value="">
+                                {t({
+                                  ko: "기본값(설정창 모델)",
+                                  en: "Default (Settings model)",
+                                  ja: "デフォルト（設定モデル）",
+                                  zh: "默认（设置中的模型）",
+                                })}
+                              </option>
+                              {selectedCliModelOptions.map((model) => (
+                                <option key={model.slug} value={model.slug}>
+                                  {model.displayName || model.slug}
+                                </option>
+                              ))}
+                            </select>
+                            {codexReasoningOptions.length > 0 && (
+                              <select
+                                value={selectedCliReasoningLevel}
+                                onChange={(event) => setSelectedCliReasoningLevel(event.target.value)}
+                                className="w-0 min-w-0 flex-1 bg-slate-700 text-slate-200 text-xs rounded px-1 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
+                              >
+                                <option value="">
+                                  {t({
+                                    ko: "기본값(설정창 추론)",
+                                    en: "Default (Settings reasoning)",
+                                    ja: "デフォルト（設定推論）",
+                                    zh: "默认（设置中的推理）",
+                                  })}
+                                </option>
+                                {codexReasoningOptions.map((level) => (
+                                  <option key={level.effort} value={level.effort}>
+                                    {level.effort}
+                                    {getReasoningDescription(level.effort, level.description)
+                                      ? ` (${getReasoningDescription(level.effort, level.description)})`
+                                      : ""}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-[10px] text-slate-400">
+                            {t({
+                              ko: "모델 목록이 없습니다",
+                              en: "No model list available",
+                              ja: "モデル一覧がありません",
+                              zh: "暂无模型列表",
+                            })}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="text-[10px] text-slate-400">
                           {t({
-                            ko: "?�성 OAuth 계정 ?�음",
-                            en: "No active OAuth account",
-                            ja: "?�効??OAuth ?�カ?�ン?�な??,
-                            zh: "没有??��??OAuth �?��",
+                            ko: "알바생 모델은 설정창 값을 따릅니다",
+                            en: "Sub-agent model follows Settings",
+                            ja: "サブエージェントモデルは設定値を使用",
+                            zh: "子代理模型沿用设置值",
                           })}
                         </span>
-                      )
-                    )}
-                    {requiresApiProvider && (
-                      <span className="text-[10px] text-amber-300">
-                        {t({
-                          ko: "?�️ ?�정 > API ??��??모델??배정?�세??,
-                          en: "?�️ Assign models in Settings > API tab",
-                          ja: "?�️ �?�� > API ?�ブ?�モ?�ル?�割?�当?�て?�だ?�い",
-                          zh: "?�️ 请在设置 > API ?��?页中?�配模型",
-                        })}
-                      </span>
-                    )}
-                    <button
-                      disabled={savingCli || !canSaveCli}
-                      onClick={async () => {
-                        setSavingCli(true);
-                        try {
-                          await api.updateAgent(agent.id, {
-                            cli_provider: selectedCli,
-                            oauth_account_id: requiresOAuthAccount ? (selectedOAuthAccountId || null) : null,
-                            api_provider_id: requiresApiProvider ? (selectedApiProviderId || null) : null,
-                            api_model: requiresApiProvider ? (selectedApiModel || null) : null,
-                          });
-                          onAgentUpdated?.();
-                          setEditingCli(false);
-                        } catch (e) {
-                          console.error("Failed to update CLI:", e);
-                        } finally {
-                          setSavingCli(false);
-                        }
-                      }}
-                      className="text-[10px] px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
-                    >
-                      {savingCli ? "..." : t({ ko: "?�??, en: "Save", ja: "保存", zh: "保存" })}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setEditingCli(false);
-                        setSelectedCli(agent.cli_provider);
-                        setSelectedOAuthAccountId(agent.oauth_account_id ?? "");
-                        setSelectedApiProviderId(agent.api_provider_id ?? "");
-                        setSelectedApiModel(agent.api_model ?? "");
-                      }}
-                      className="text-[10px] px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
-                    >
-                      {t({ ko: "취소", en: "Cancel", ja: "??��?�セ??, zh: "?�消" })}
-                    </button>
-                  </>
+                        <button
+                          disabled={savingCli || !canSaveCli}
+                          onClick={() => {
+                            void handleSaveCli();
+                          }}
+                          className="text-[10px] px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
+                        >
+                          {savingCli ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                        </button>
+                        <button
+                          onClick={handleCancelCliEdit}
+                          className="text-[10px] px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
+                        >
+                          {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span>🔧</span>
+                      <select
+                        value={selectedCli}
+                        onChange={(event) => {
+                          setSelectedCli(event.target.value as Agent["cli_provider"]);
+                          setSelectedCliModel("");
+                          setSelectedCliReasoningLevel("");
+                        }}
+                        className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
+                      >
+                        {Object.entries(CLI_LABELS).map(([key, label]) => (
+                          <option key={key} value={key}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                      {requiresOAuthAccount &&
+                        (oauthLoading ? (
+                          <span className="text-[10px] text-slate-400">
+                            {t({
+                              ko: "계정 로딩...",
+                              en: "Loading accounts...",
+                              ja: "アカウント読み込み中...",
+                              zh: "正在加载账号...",
+                            })}
+                          </span>
+                        ) : activeOAuthAccounts.length > 0 ? (
+                          <select
+                            value={selectedOAuthAccountId}
+                            onChange={(event) => setSelectedOAuthAccountId(event.target.value)}
+                            className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500 max-w-[170px]"
+                          >
+                            {activeOAuthAccounts.map((account) => (
+                              <option key={account.id} value={account.id}>
+                                {oauthAccountLabel(account)}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span className="text-[10px] text-amber-300">
+                            {t({
+                              ko: "활성 OAuth 계정 없음",
+                              en: "No active OAuth account",
+                              ja: "有効な OAuth アカウントなし",
+                              zh: "没有可用的 OAuth 账号",
+                            })}
+                          </span>
+                        ))}
+                      {requiresApiProvider && (
+                        <span className="text-[10px] text-amber-300">
+                          {t({
+                            ko: "⚙️ 설정 > API 탭에서 모델을 배정하세요",
+                            en: "⚙️ Assign models in Settings > API tab",
+                            ja: "⚙️ 設定 > API タブでモデルを割り当ててください",
+                            zh: "⚙️ 请在设置 > API 标签页中分配模型",
+                          })}
+                        </span>
+                      )}
+                      {supportsCliModelOverride &&
+                        (cliModelsLoading ? (
+                          <span className="text-[10px] text-slate-400">
+                            {t({
+                              ko: "모델 로딩...",
+                              en: "Loading models...",
+                              ja: "モデル読み込み中...",
+                              zh: "正在加载模型...",
+                            })}
+                          </span>
+                        ) : selectedCliModelOptions.length > 0 ? (
+                          <>
+                            <select
+                              value={selectedCliModel}
+                              onChange={(event) => {
+                                const nextModel = event.target.value;
+                                setSelectedCliModel(nextModel);
+                              }}
+                              className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500 max-w-[210px]"
+                            >
+                              <option value="">
+                                {t({
+                                  ko: "기본값(설정창 모델)",
+                                  en: "Default (Settings model)",
+                                  ja: "デフォルト（設定モデル）",
+                                  zh: "默认（设置中的模型）",
+                                })}
+                              </option>
+                              {selectedCliModelOptions.map((model) => (
+                                <option key={model.slug} value={model.slug}>
+                                  {model.displayName || model.slug}
+                                </option>
+                              ))}
+                            </select>
+                            <span className="text-[10px] text-slate-400">
+                              {t({
+                                ko: "알바생 모델은 설정창 값을 따릅니다",
+                                en: "Sub-agent model follows Settings",
+                                ja: "サブエージェントモデルは設定値を使用",
+                                zh: "子代理模型沿用设置值",
+                              })}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-[10px] text-slate-400">
+                            {t({
+                              ko: "모델 목록이 없습니다",
+                              en: "No model list available",
+                              ja: "モデル一覧がありません",
+                              zh: "暂无模型列表",
+                            })}
+                          </span>
+                        ))}
+                      <button
+                        disabled={savingCli || !canSaveCli}
+                        onClick={() => {
+                          void handleSaveCli();
+                        }}
+                        className="text-[10px] px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
+                      >
+                        {savingCli ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
+                      </button>
+                      <button
+                        onClick={handleCancelCliEdit}
+                        className="text-[10px] px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
+                      >
+                        {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
+                      </button>
+                    </div>
+                  )
                 ) : (
                   <button
                     onClick={() => setEditingCli(true)}
                     className="flex items-center gap-1 hover:text-slate-300 transition-colors"
-                    title={t({ ko: "?�릭?�여 CLI 변�?, en: "Click to change CLI", ja: "??��?�ク?�て CLI ?�変??, zh: "?�击?�改 CLI" })}
+                    title={t({
+                      ko: "클릭하여 CLI 변경",
+                      en: "Click to change CLI",
+                      ja: "クリックして CLI を変更",
+                      zh: "点击更改 CLI",
+                    })}
                   >
-                    ?�� {agent.cli_provider === "api" && agent.api_model
+                    🔧{" "}
+                    {agent.cli_provider === "api" && agent.api_model
                       ? `API: ${agent.api_model}`
-                      : (CLI_LABELS[agent.cli_provider] ?? agent.cli_provider)}
-                    <span className="text-[9px] text-slate-600 ml-0.5">?�️</span>
+                      : agent.cli_model &&
+                          CLI_MODEL_OVERRIDE_PROVIDERS.includes(agent.cli_provider) &&
+                          agent.cli_provider !== "api"
+                        ? `${CLI_LABELS[agent.cli_provider] ?? agent.cli_provider} · ${agent.cli_model}${agent.cli_provider === "codex" && agent.cli_reasoning_level ? ` (${agent.cli_reasoning_level})` : ""}`
+                        : agent.cli_provider === "codex" && agent.cli_reasoning_level
+                          ? `${CLI_LABELS[agent.cli_provider] ?? agent.cli_provider} · (${agent.cli_reasoning_level})`
+                          : (CLI_LABELS[agent.cli_provider] ?? agent.cli_provider)}
+                    <span className="text-[9px] text-slate-600 ml-0.5">✏️</span>
                   </button>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Level bar */}
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-xs text-yellow-400 font-bold">
-              Lv.{xpLevel}
-            </span>
+            <span className="text-xs text-yellow-400 font-bold">Lv.{xpLevel}</span>
             <div className="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-yellow-500 to-amber-400 rounded-full transition-all"
                 style={{ width: `${xpProgress}%` }}
               />
             </div>
-            <span className="text-[10px] text-slate-500">
-              {agent.stats_xp} XP
-            </span>
+            <span className="text-[10px] text-slate-500">{agent.stats_xp} XP</span>
           </div>
         </div>
 
-        {/* Tabs */}
         <div className="flex border-b border-slate-700">
           {[
-            { key: "info", label: t({ ko: "?�보", en: "Info", ja: "?�報", zh: "信息" }) },
+            { key: "info", label: t({ ko: "정보", en: "Info", ja: "情報", zh: "信息" }) },
             {
               key: "tasks",
-              label: `${t({ ko: "?�무", en: "Tasks", ja: "?�ス??, zh: "任务" })} (${agentTasks.length})`,
+              label: `${t({ ko: "업무", en: "Tasks", ja: "タスク", zh: "任务" })} (${agentTasks.length})`,
             },
             {
               key: "alba",
-              label: `${t({ ko: "?�바??, en: "Sub-agents", ja: "?�ブ?�ー?�ェ?�ト", zh: "子代?? })} (${agentSubAgents.length})`,
+              label: `${t({ ko: "알바생", en: "Sub-agents", ja: "サブエージェント", zh: "子代理" })} (${agentSubAgents.length})`,
             },
           ].map((tabItem) => (
             <button
               key={tabItem.key}
               onClick={() => setTab(tabItem.key as typeof tab)}
               className={`flex-1 py-2.5 text-sm font-medium transition-colors ${
-                tab === tabItem.key
-                  ? "text-blue-400 border-b-2 border-blue-400"
-                  : "text-slate-400 hover:text-slate-200"
+                tab === tabItem.key ? "text-blue-400 border-b-2 border-blue-400" : "text-slate-400 hover:text-slate-200"
               }`}
             >
               {tabItem.label}
@@ -704,214 +604,22 @@ export default function AgentDetail({
           ))}
         </div>
 
-        {/* Content */}
         <div className="p-4 overflow-y-auto max-h-[40vh]">
-          {tab === "info" && (
-            <div className="space-y-3">
-              <div className="bg-slate-700/30 rounded-lg p-3">
-                <div className="text-xs text-slate-500 mb-1">
-                  {t({ ko: "?�격", en: "Personality", ja: "?�格", zh: "?�格" })}
-                </div>
-                <div className="text-sm text-slate-300">
-                  {agent.personality ??
-                    t({ ko: "?�정 ?�음", en: "Not set", ja: "?�設�?, zh: "?��?�? })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div className="bg-slate-700/30 rounded-lg p-3 text-center">
-                  <div className="text-lg font-bold text-white">
-                    {agent.stats_tasks_done}
-                  </div>
-                  <div className="text-[10px] text-slate-500">
-                    {t({ ko: "?�료 ?�무", en: "Completed", ja: "完了?�ス??, zh: "已完?�任?? })}
-                  </div>
-                </div>
-                <div className="bg-slate-700/30 rounded-lg p-3 text-center">
-                  <div className="text-lg font-bold text-white">{xpLevel}</div>
-                  <div className="text-[10px] text-slate-500">{t({ ko: "?�벨", en: "Level", ja: "?�ベ??, zh: "等级" })}</div>
-                </div>
-                <div className="bg-slate-700/30 rounded-lg p-3 text-center">
-                  <div className="text-lg font-bold text-white">
-                    {agentSubAgents.filter((s) => s.status === "working").length}
-                  </div>
-                  <div className="text-[10px] text-slate-500">
-                    {t({ ko: "?�바??, en: "Sub-agents", ja: "?�ブ?�ー?�ェ?�ト", zh: "子代?? })}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  onClick={() => onChat(agent)}
-                  className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
-                >
-                  ?�� {t({ ko: "?�?�하�?, en: "Chat", ja: "?�ャ?�ト", zh: "对话" })}
-                </button>
-                <button
-                  onClick={() => onAssignTask(agent.id)}
-                  className="flex-1 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
-                >
-                  ?�� {t({ ko: "?�무 배정", en: "Assign Task", ja: "?�ス??��?�当??, zh: "?�配任务" })}
-                </button>
-              </div>
-              {agent.status === "working" && agent.current_task_id && onOpenTerminal && (
-                <button
-                  onClick={() => onOpenTerminal(agent.current_task_id!)}
-                  className="w-full mt-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
-                >
-                  &#128421; {t({ ko: "?��???보기", en: "View Terminal", ja: "?�ー?�ナ?�表�?, zh: "?�看终端" })}
-                </button>
-              )}
-            </div>
-          )}
-
-          {tab === "tasks" && (
-            <div className="space-y-2">
-              {agentTasks.length === 0 ? (
-                <div className="text-center py-8 text-slate-500 text-sm">
-                  {t({ ko: "배정???�무가 ?�습?�다", en: "No assigned tasks", ja: "?�り当て?�れ?�タ?�ク??��?�ま?�ん", zh: "?�无已分?�任?? })}
-                </div>
-              ) : (
-                agentTasks.map((taskItem) => {
-                  const tSubs = subtasksByTask[taskItem.id] ?? [];
-                  const isExpanded = expandedTaskId === taskItem.id;
-                  const subTotal = taskItem.subtask_total ?? tSubs.length;
-                  const subDone = taskItem.subtask_done ?? tSubs.filter((s) => s.status === "done").length;
-                  return (
-                    <div key={taskItem.id} className="bg-slate-700/30 rounded-lg p-3">
-                      <button
-                        onClick={() => setExpandedTaskId(isExpanded ? null : taskItem.id)}
-                        className="flex items-start gap-3 w-full text-left"
-                      >
-                        <div
-                          className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                            taskItem.status === "done"
-                              ? "bg-green-500"
-                              : taskItem.status === "in_progress"
-                              ? "bg-blue-500"
-                              : "bg-slate-500"
-                          }`}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm text-white truncate">
-                            {taskItem.title}
-                          </div>
-                          <div className="text-xs text-slate-500 mt-0.5">
-                            {taskStatusLabel(taskItem.status, t)} · {taskTypeLabel(taskItem.task_type, t)}
-                          </div>
-                          {subTotal > 0 && (
-                            <div className="flex items-center gap-2 mt-1.5">
-                              <div className="flex-1 h-1 bg-slate-600 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all"
-                                  style={{ width: `${Math.round((subDone / subTotal) * 100)}%` }}
-                                />
-                              </div>
-                              <span className="text-[10px] text-slate-400 whitespace-nowrap">
-                                {subDone}/{subTotal}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </button>
-                      {isExpanded && tSubs.length > 0 && (
-                        <div className="mt-2 ml-5 space-y-1 border-l border-slate-600 pl-2">
-                          {tSubs.map((st) => {
-                            const targetDept = st.target_department_id
-                              ? departments.find(d => d.id === st.target_department_id)
-                              : null;
-                            return (
-                              <div key={st.id} className="flex items-center gap-1.5 text-xs">
-                                <span>{SUBTASK_STATUS_ICON[st.status] || '\u23F3'}</span>
-                                <span className={`flex-1 truncate ${st.status === 'done' ? 'line-through text-slate-500' : 'text-slate-300'}`}>
-                                  {st.title}
-                                </span>
-                                {targetDept && (
-                                  <span
-                                    className="shrink-0 rounded px-1 py-0.5 text-[10px] font-medium"
-                                    style={{ backgroundColor: targetDept.color + '30', color: targetDept.color }}
-                                  >
-                                    {targetDept.icon} {locale === "ko" ? targetDept.name_ko : targetDept.name}
-                                  </span>
-                                )}
-                                {st.delegated_task_id && st.status !== 'done' && (
-                                  <span
-                                    className="text-blue-400 shrink-0"
-                                    title={t({ ko: "?�임??, en: "Delegated", ja: "委任済み", zh: "已委�? })}
-                                  >
-                                    ?��
-                                  </span>
-                                )}
-                                {st.status === 'blocked' && st.blocked_reason && (
-                                  <span className="text-red-400 text-[10px] truncate max-w-[80px]" title={st.blocked_reason}>
-                                    {st.blocked_reason}
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          )}
-
-          {tab === "alba" && (
-            <div className="space-y-2">
-              {agentSubAgents.length === 0 ? (
-                <div className="text-center py-8 text-slate-500 text-sm">
-                  <div className="text-3xl mb-2">?��?��?/div>
-                  {t({ ko: "?�재 ?�바?�이 ?�습?�다", en: "No sub-agents currently", ja: "?�在?�ブ?�ー?�ェ?�ト??��?�せ??, zh: "当前没有子代?? })}
-                  <div className="text-xs mt-1 text-slate-600">
-                    {t({
-                      ko: "병렬 처리 ???�동?�로 ?�바?�이 ?�환?�니??,
-                      en: "Sub-agents are spawned automatically during parallel work.",
-                      ja: "�?��??��?�に?�ブ?�ー?�ェ?�ト?�自?�で?�成?�れ?�す??,
-                      zh: "并行处理?�会?�动?�成子代?��?,
-                    })}
-                  </div>
-                </div>
-              ) : (
-                agentSubAgents.map((s) => (
-                  <div
-                    key={s.id}
-                    className={`bg-slate-700/30 rounded-lg p-3 flex items-center gap-3 ${
-                      s.status === "working" ? "animate-alba-spawn" : ""
-                    }`}
-                  >
-                    <div className="w-8 h-8 rounded-full bg-amber-500/20 overflow-hidden flex items-center justify-center">
-                      <img
-                        src={`/sprites/${getSubAgentSpriteNum(s.id)}-D-1.png`}
-                        alt={t({ ko: "?�바??, en: "Sub-agent", ja: "?�ブ?�ー?�ェ?�ト", zh: "子代?? })}
-                        className="w-full h-full object-cover"
-                        style={{ imageRendering: "pixelated" }}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm text-white truncate flex items-center gap-1.5">
-                        <span className="text-[10px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">
-                          {t({ ko: "?�바", en: "Sub", ja: "?�ブ", zh: "子任?? })}
-                        </span>
-                        {s.task}
-                      </div>
-                      <div className="text-xs text-slate-500 mt-0.5">
-                        {s.status === "working"
-                          ? `?�� ${t({ ko: "?�업�?..", en: "Working...", ja: "作�?�?..", zh: "工作�?.." })}`
-                          : `??${t({ ko: "?�료", en: "Done", ja: "完了", zh: "完成" })}`}
-                      </div>
-                    </div>
-                    {s.status === "working" && (
-                      <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+          <AgentDetailTabContent
+            tab={tab}
+            t={t}
+            language={language}
+            agent={agent}
+            departments={departments}
+            agentTasks={agentTasks}
+            agentSubAgents={agentSubAgents}
+            subtasksByTask={subtasksByTask}
+            expandedTaskId={expandedTaskId}
+            setExpandedTaskId={setExpandedTaskId}
+            onChat={onChat}
+            onAssignTask={onAssignTask}
+            onOpenTerminal={onOpenTerminal}
+          />
         </div>
       </div>
     </div>
